@@ -1,0 +1,39 @@
+{
+  "name": "ClawGuard",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "vscode",
+  "features": {
+    // Separate Docker daemon: it cannot see the host's containers or images.
+    // Requires a privileged container, so this is not a security boundary.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false }
+  },
+  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
+  "mounts": [
+    "source=clawguard-claude-${devcontainerId},target=/home/vscode/.claude,type=volume",
+    "source=clawguard-openshell-config-${devcontainerId},target=/home/vscode/.config/openshell,type=volume",
+    "source=clawguard-openshell-state-${devcontainerId},target=/home/vscode/.local/state/openshell,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    // Models run outside the devcontainer. Change the port to match your server;
+    // it must listen on an address reachable from Docker, not only on 127.0.0.1.
+    "MODEL_BASE_URL": "http://host.docker.internal:8000/v1"
+  },
+  "forwardPorts": [8787],
+  "portsAttributes": {
+    "8787": { "label": "ClawGuard panel", "onAutoForward": "notify" }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "charliermarsh.ruff",
+        "ms-azuretools.vscode-containers",
+        "ms-python.python",
+        "tamasfe.even-better-toml",
+        "zxh404.vscode-proto3"
+      ]
+    }
+  }
+}

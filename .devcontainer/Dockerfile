@@ -18,6 +18,20 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 RUN npx -y playwright@1.66.1 install-deps chromium \
     && rm -rf /var/lib/apt/lists/* /root/.npm
 
+# Lets the inner Docker run containers with --gpus. The driver itself comes from the host.
+ARG NVIDIA_CONTAINER_TOOLKIT_VERSION=1.20.3-1
+RUN set -eu; keyring=/usr/share/keyrings/nvidia-container-toolkit.gpg; \
+    curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | gpg --dearmor -o "$keyring"; \
+    echo "deb [signed-by=$keyring] https://nvidia.github.io/libnvidia-container/stable/deb/\$(ARCH) /" \
+        > /etc/apt/sources.list.d/nvidia-container-toolkit.list; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        "nvidia-container-toolkit=${NVIDIA_CONTAINER_TOOLKIT_VERSION}" \
+        "nvidia-container-toolkit-base=${NVIDIA_CONTAINER_TOOLKIT_VERSION}" \
+        "libnvidia-container-tools=${NVIDIA_CONTAINER_TOOLKIT_VERSION}" \
+        "libnvidia-container1=${NVIDIA_CONTAINER_TOOLKIT_VERSION}"; \
+    rm -rf /var/lib/apt/lists/*
+
 # The openshell release archives contain no Docker compute driver, so we use the
 # official package from ai-openshell/packages. Only a prerelease of 0.1.14 exists
 # there so far, under a rolling tag: when upstream replaces it, the checksum fails

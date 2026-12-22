@@ -7,7 +7,9 @@
     // Requires a privileged container, so this is not a security boundary.
     "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false }
   },
-  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
+  // --gpus also mounts the driver libraries. The toolkit in the image then lets the
+  // inner Docker pass the GPU on to the model servers.
+  "runArgs": ["--gpus=all", "--add-host=host.docker.internal:host-gateway"],
   "mounts": [
     "source=clawguard-claude-${devcontainerId},target=/home/vscode/.claude,type=volume",
     "source=clawguard-openshell-config-${devcontainerId},target=/home/vscode/.config/openshell,type=volume",
@@ -15,9 +17,9 @@
   ],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
-    // Models run outside the devcontainer. Change the port to match your server;
-    // it must listen on an address reachable from Docker, not only on 127.0.0.1.
-    "MODEL_BASE_URL": "http://host.docker.internal:8000/v1"
+    // Model server started by the project in the inner Docker, with its port published
+    // on loopback. Valid for processes in the devcontainer, not inside other containers.
+    "MODEL_BASE_URL": "http://127.0.0.1:8000/v1"
   },
   "forwardPorts": [8787],
   "portsAttributes": {

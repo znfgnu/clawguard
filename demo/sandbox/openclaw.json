@@ -5,7 +5,7 @@
     "mode": "replace",
     "providers": {
       "vllm": {
-        "baseUrl": "http://host.openshell.internal:8000/v1",
+        "baseUrl": "http://host.openshell.internal:18082/v1",
         "apiKey": "unused",
         "api": "openai-completions",
         "timeoutSeconds": 300,

@@ -47,6 +47,8 @@ One run (`demo/run.py`) starts everything except the models, then removes it. Al
 
 The live OpenClaw status in the panel comes from `demo/sandbox/activity/`, an OpenClaw plugin that only observes: it writes `@activity` lines to stderr, `demo/run.py` saves them to `agent.err` as they arrive, and `panel/view.py` pairs them into steps. It is the agent's own report, so it never counts as evidence.
 
+The sandbox reaches the agent model only through `demo/model_tap.py` (port 18082), which passes the traffic on unchanged and records every request and streamed chunk in `llm.jsonl`. The panel shows it live under the matching "Thinking" step. It is for watching only; no decision depends on it.
+
 Refusals are explained at two levels: the agent gets what did not happen, why and what to do next (`demo/sandbox/plugin/index.js`); scores and questions are shown only to the operator in the panel.
 
 Middleware selects hosts, not ports, so model traffic also reaches the guard and is let through by `skip_ports`.

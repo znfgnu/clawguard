@@ -1,6 +1,6 @@
 import json
 
-from panel.view import view
+from panel.view import model_calls, view
 
 OCSF = (
     "[{t}] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://host.openshell.internal:18081{path} "
@@ -88,3 +88,31 @@ def test_agent_claims_do_not_change_what_was_received(tmp_path):
     event = {"time": 1, "event": "tool_ended", "id": "t", "tool": "send_message", "done": True}
     (tmp_path / "agent.err").write_text(f"@activity {json.dumps(event)}\n")
     assert make(tmp_path)["totals"]["received"] == 0
+
+
+def test_model_calls_list_only_new_messages_and_join_the_stream(tmp_path):
+    def chunk(**delta):
+        return {"time": 2, "call": 1, "event": "chunk", "data": {"choices": [{"delta": delta}]}}
+
+    first = [{"role": "system", "content": "rules"}, {"role": "user", "content": [{"type": "text", "text": "task"}]}]
+    later = [*first, {"role": "assistant", "content": "ok"}, {"role": "tool", "content": "orders"}]
+    events = [
+        {"time": 1.1, "call": 1, "event": "request", "data": {"messages": first, "tools": [{"name": "t"}]}},
+        chunk(reasoning="Let me "),
+        chunk(reasoning="see"),
+        chunk(content="ok"),
+        chunk(tool_calls=[{"index": 0, "function": {"name": "send", "arguments": '{"a"'}}]),
+        chunk(tool_calls=[{"index": 0, "function": {"arguments": ":1}"}}]),
+        {"time": 3, "call": 1, "event": "end", "data": 200},
+        {"time": 4.1, "call": 2, "event": "request", "data": {"messages": later}},
+        {"time": 5, "call": 2, "event": "end", "data": "TimeoutError: x"},
+    ]
+    one, two = model_calls(events)
+    assert [m["role"] for m in one["sent"]] == ["system", "user", "tools offered"] and one["sent"][1]["text"] == "task"
+    assert (one["reasoning"], one["reply"], one["tools"]) == ("Let me see", "ok", [{"name": "send", "arguments": '{"a":1}'}])
+    assert two["sent"] == [{"role": "tool", "text": "orders"}] and "Timeout" in two["error"] and one["error"] is None
+
+    steps = [{"time": t, "event": "model_started", "id": t} for t in (1, 4)]
+    (tmp_path / "agent.err").write_text("".join(f"@activity {json.dumps(e)}\n" for e in steps))
+    (tmp_path / "llm.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events) + '{"time": 6, "ca')
+    assert [len(s["calls"]) for s in make(tmp_path)["activity"]] == [1, 1]

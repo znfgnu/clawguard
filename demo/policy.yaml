@@ -9,7 +9,7 @@ network_middlewares:
   clawguard:
     middleware: clawguard
     on_error: fail_closed
-    config: { skip_ports: [8000] }
+    config: { skip_ports: [18082] }
     endpoints:
       include: [host.openshell.internal]
 
@@ -28,7 +28,7 @@ network_policies:
   model:
     endpoints:
       - host: host.openshell.internal
-        port: 8000
+        port: 18082  # demo/model_tap.py, which records the traffic and passes it to the model
         protocol: rest
         enforcement: enforce
         rules:

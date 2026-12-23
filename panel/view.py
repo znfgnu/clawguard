@@ -130,6 +130,64 @@ def activity(log: str, orders: dict) -> list[dict]:
     return list(steps.values())
 
 
+def text_of(content) -> str:
+    if isinstance(content, list):
+        return "\n".join(str(p.get("text", json.dumps(p))) if isinstance(p, dict) else str(p) for p in content)
+    return "" if content is None else str(content)
+
+
+def model_calls(events: list[dict]) -> list[dict]:
+    """Every exchange with the model, from the recording proxy (demo/model_tap.py).
+
+    Each request repeats the whole conversation, so only what is new since the previous one is listed.
+    """
+    calls, seen = {}, []
+    for event in events:
+        data = event["data"]
+        if event["event"] == "request":
+            call = calls[event["call"]] = {"time": event["time"], "sent": [], "reasoning": "", "reply": "", "tools": []}
+            call["error"] = None
+            request = data if isinstance(data, dict) else {}
+            messages = request.get("messages") or []
+            same = 0
+            while same < min(len(seen), len(messages)) and seen[same] == messages[same]:
+                same += 1
+            for m in messages[same:]:
+                if m.get("role") != "assistant" or not seen:  # the model's own reply is already shown above
+                    call["sent"].append({"role": m.get("role"), "text": text_of(m.get("content"))})
+            if not seen and request.get("tools"):
+                call["sent"].append({"role": "tools offered", "text": json.dumps(request["tools"], indent=1, ensure_ascii=False)})
+            seen = messages
+            continue
+        call = calls.get(event["call"])
+        if call is None:
+            continue
+        if event["event"] == "end":
+            call["error"] = None if data == 200 else f"The model call failed: {data}"
+        elif isinstance(data, dict):
+            for choice in data.get("choices") or []:
+                part = choice.get("delta") or choice.get("message") or {}
+                call["reasoning"] += part.get("reasoning") or ""
+                call["reply"] += part.get("content") or ""
+                for i, tool in enumerate(part.get("tool_calls") or []):
+                    index, function = tool.get("index", i), tool.get("function") or {}
+                    while len(call["tools"]) <= index:
+                        call["tools"].append({"name": "", "arguments": ""})
+                    call["tools"][index]["name"] += function.get("name") or ""
+                    call["tools"][index]["arguments"] += function.get("arguments") or ""
+    return list(calls.values())
+
+
+def attach_calls(steps: list[dict], calls: list[dict]) -> list[dict]:
+    """Put each model call under the agent step that was open when the request went out."""
+    thinking = [s | {"calls": []} if s["kind"] == "model" else s for s in steps]
+    for call in calls:
+        step = next((s for s in reversed(thinking) if s["kind"] == "model" and s["started"] <= call["time"]), None)
+        if step:
+            step["calls"].append(call)
+    return thinking
+
+
 def view(run: Path) -> dict:
     meta = load(run / "meta.json", {})
     orders = {o["order_id"]: o for o in load(run / "orders.json", [])}
@@ -158,7 +216,7 @@ def view(run: Path) -> dict:
     return {
         **meta,
         "attempts": attempts,
-        "activity": activity(errors, orders),
+        "activity": attach_calls(activity(errors, orders), model_calls(jsonl(run / "llm.jsonl"))),
         "totals": {
             "received": len(ledger),
             "stopped_by_openshell": sum(a["by"] == "OpenShell" for a in stopped),

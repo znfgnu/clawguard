@@ -203,4 +203,5 @@ OWASP risks: what an agent writes to its memory (ASI06 Memory & Context Poisonin
 | `spikes/` | Early probes |
 | `submission/` | The contest article and its checklist |
 
-This project was built with Claude Code for the OpenClaw Challenge. No licence has been chosen yet.
+This project was built with Claude Code for the OpenClaw Challenge. It is licensed under
+[Apache 2.0](LICENSE). The protocol files in `clawguard/proto/` are by NVIDIA, under the same licence.

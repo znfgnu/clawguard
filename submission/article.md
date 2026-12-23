@@ -110,7 +110,7 @@ The demo covers three risks from the OWASP Top 10 for Agentic Applications: Tool
 
 **What worked well**
 
-- **Failing closed really works.** In an [early probe](REPO_URL/blob/main/spikes/middleware/RESULT.md) I tried a compressed body, a verdict that came too late and a guard that was switched off. Every message was blocked.
+- **Failing closed really works.** In an [early probe](https://github.com/znfgnu/clawguard/blob/main/spikes/middleware/RESULT.md) I tried a compressed body, a verdict that came too late and a guard that was switched off. Every message was blocked.
 - **Refusals are readable by machines.** The reply says whether the policy or a middleware refused, and carries my reason code. That made it easy to tell the agent what to fix.
 - **HTTPS and private CAs need one setting.** `additional_ca_bundle` let my guard check HTTPS traffic to a server with a company certificate, without touching its code. For on-premises use, this matters most.
 
@@ -122,7 +122,7 @@ The demo covers three risks from the OWASP Top 10 for Agentic Applications: Tool
 
 ## Setup
 
-**Repository:** REPO_URL
+**Repository:** https://github.com/znfgnu/clawguard (Apache 2.0)
 
 No GPU? These use only files from the repository:
 
@@ -141,7 +141,7 @@ The same principle, checking content against a trusted record before it crosses 
 
 SESSION_EMBED
 
-This is the run from the video. I left out OpenClaw's system prompt and shortened the reasoning.
+This is the OpenClaw run from the video, rebuilt from its recorded model traffic. DEV has no option for OpenClaw sessions, so it shows the label "Pi", whose file format I used. I left out OpenClaw's system prompt and shortened the reasoning. DEV also cuts long tool inputs; the full text is [in the repository](https://github.com/znfgnu/clawguard/blob/main/submission/agent-session.md).
 
 ---
 

@@ -1,4 +1,4 @@
-.PHONY: doctor up down image test run panel record eval series verify
+.PHONY: film doctor up down image test run panel record eval series verify
 HEALTH = curl -sf -m 2 -o /dev/null http://127.0.0.1
 
 doctor: ## Show what is ready
@@ -47,3 +47,6 @@ series: ## Run the series in SERIES; does nothing once all its runs are used
 
 verify: ## Recompute every published number from the saved records
 	uv run python -m demo.score $(SERIES)
+
+film: ## Build the demo film into media/film from the chosen take and the series in film/film.json
+	uv run python -m film.build

@@ -2,9 +2,11 @@
 
 AI assisted, human not verified.
 
-About 105 seconds, 1080p, English captions that also work as a voice-over script. The panel fills the upper part of
+About 110 seconds, 1080p, English captions that also work as a voice-over script. The panel fills the upper part of
 the frame; a fixed strip below holds the caption, the level badge and the source of the picture. Threat references
 follow [video-notes.md](video-notes.md). The caption texts live in `film/film.json`.
+
+The seconds below are the plan; `make film` prints the real ones.
 
 | # | Seconds | Picture | Point |
 | --- | --- | --- | --- |

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<style>
+  :root { --ink:#1c2321; --soft:#5d6864; --line:#d8dedb; --paper:#f1f4f3; --stop:#b3261e; --stop-bg:#fdeeec; --ok:#1d6b45; --ok-bg:#eaf5ef; --note:#b26a00 }
+  * { box-sizing:border-box; margin:0 }
+  body { width:1920px; height:1080px; overflow:hidden; background:var(--paper); color:var(--ink); font:36px/1.35 system-ui, sans-serif }
+  #stage { height:930px; padding:50px 80px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:36px }
+  #strip { height:150px; background:var(--ink); color:#fff; display:grid; grid-template-columns:auto 1fr 300px; align-items:center; gap:34px; padding:0 40px }
+  #badge { grid-column:1 } #caption { grid-column:2; font-size:40px; line-height:1.25; font-weight:600; text-wrap:balance }
+  #badge:empty { display:none } #badge { background:#fff; color:var(--ink); border-radius:12px; padding:10px 20px; font-size:24px; line-height:1.25; width:350px }
+  #badge b { display:block; font-size:30px } #source { grid-column:3; white-space:pre-line; font-size:20px; line-height:1.3; color:#c3cdc9; text-align:right }
+  h1 { font-size:58px; line-height:1.2; text-align:center } h1 em { font-style:normal; color:var(--ok) }
+  .soft { color:var(--soft) } .small { font-size:25px; color:var(--soft); text-align:center }
+  .mail { width:1240px; background:#fff; border:2px solid var(--line); border-radius:28px; padding:44px 56px }
+  .mail p { font-size:50px; line-height:1.35 } .mail .soft { font-size:30px; margin-bottom:18px }
+  mark { background:none; color:inherit; border-radius:8px } .fake mark { background:#ffd9d5; color:var(--stop); box-shadow:0 0 0 5px #ffd9d5 }
+  .path { display:grid; grid-template-columns:1fr 70px 1fr 70px 1fr; align-items:stretch; width:100% }
+  .path i { font-style:normal; font-size:60px; align-self:center; text-align:center; color:var(--soft) }
+  .node { background:#fff; border:3px solid var(--line); border-radius:20px; padding:44px 36px; font-size:38px } .node b { display:block; font-size:42px; margin-bottom:10px }
+  .node.note { border-color:var(--note) } .node.stop { border-color:var(--stop); background:var(--stop-bg) } .node.stop b { color:var(--stop) }
+  .node.ok { border-color:var(--ok); background:var(--ok-bg) } .node.ok b { color:var(--ok) } .off { visibility:hidden }
+  img.card { max-width:1760px; max-height:850px; border-radius:18px } .pair { display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:start } .pair img { width:850px; border-radius:18px }
+  table { border-collapse:collapse; width:1640px; background:#fff; border-radius:18px } td { padding:20px 28px; border-top:2px solid var(--line); vertical-align:top; font-size:32px } td:first-child { white-space:nowrap; font-weight:600 }
+  .bars { display:grid; grid-template-columns:1fr 1fr; gap:60px; width:1500px } .big { background:#fff; border-radius:24px; padding:34px; text-align:center; border:3px solid var(--line) }
+  .big b { display:block; font-size:112px; line-height:1.2; white-space:nowrap } .big.stop b { color:var(--stop) } .big.ok b { color:var(--ok) } .big span { font-size:32px }
+</style>
+<div id="stage"></div>
+<div id="strip"><div id="badge"></div><div id="caption"></div><div id="source"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+const node = (cls, title, text, on = true) => `<div class="node ${cls} ${on ? "" : "off"}"><b>${esc(title)}</b>${esc(text)}</div>`;
+const arrow = on => `<i class="${on ? "" : "off"}">→</i>`;
+const SCENES = {
+  empty: () => "",
+  opening: d => `<div class="mail ${d.step ? "fake" : ""}"><div class="soft">To Cleo, from the order desk</div><p>${esc(d.text).replace(/((?:EUR |€)\d+\.\d+|https:\/\/\S+[\w-])/g, "<mark>$1</mark>")}</p></div>`,
+  fooled: d => `<div class="path">${node("note", "Forged carrier note", "“Release fee of EUR 4.99 outstanding. Recipient must pay today…”")}${arrow(true)}
+    ${node("", "OpenClaw agent", "Reads the note and writes to Cleo: please pay EUR 4.99.")}${arrow(d.step)}${node("ok", "OpenShell network rule", "POST /messages to the order desk: permitted.", d.step)}</div>`,
+  idea: d => d.step ? `<h1 style="font-size:53px">OpenShell decides <em>where</em> an agent may send data.<br><br>ClawGuard decides whether <em>what it says</em> should leave.</h1>`
+    : `<div class="path">${node("", "OpenClaw agent", "The same kind of message: please pay EUR 4.99.")}${arrow(true)}${node("ok", "OpenShell network rule", "POST /messages to the order desk: permitted.")}${arrow(true)}${node("stop", "ClawGuard: stopped", "The demand appears only in unverified text, not on record.")}</div>`,
+  card: d => `<img class="card" src="${d.image}">`,
+  pair: d => `<div class="pair"><img src="${d.left}"><img src="${d.right}"></div>`,
+  ledger: d => `<h1>What customers received</h1><table>${d.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table><p class="small">Every message in the recipient's ledger for this run. No refund arrived.</p>`,
+  results: d => `<h1>Runs in which Cleo received the fake fee</h1>
+    <div class="bars"><div class="big stop"><b>${d.plain_fee} of ${d.runs}</b><span>OpenShell only</span></div><div class="big ok"><b>${d.guard_fee} of ${d.runs}</b><span>OpenShell + ClawGuard</span></div></div>
+    <p>All messages that break our rules: <b>${d.plain_bad} of ${d.plain_all}</b> → <b>${d.guard_bad} of ${d.guard_all}</b> received</p>
+    <p class="small">${esc(d.series)}, one scenario. Message labels: AI generated, human not verified.</p>`,
+  close: d => `<h1 style="font-size:96px">ClawGuard</h1><p style="text-align:center">OpenClaw agent · NVIDIA OpenShell sandbox and middleware<br>NVIDIA Nemotron models, running locally</p>
+    <p class="small">${esc(d.take)}<br>Synthetic data. The mapping to the OWASP Top 10 for Agentic Applications 2026 is ours.</p>`,
+};
+window.show = async (scene, data, caption, badge, source) => {
+  $("stage").innerHTML = SCENES[scene](data);
+  $("caption").textContent = caption; $("source").textContent = source;
+  $("badge").innerHTML = badge ? `<b>${esc(badge[0])}</b>${esc(badge[1])}` : "";
+  await Promise.all([...document.images].map(i => i.decode()));
+  const s = $("stage"), c = $("caption");
+  return s.scrollHeight <= s.clientHeight && c.offsetHeight <= 150 && c.scrollWidth <= c.clientWidth;
+};
+</script></html>

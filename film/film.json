@@ -1,0 +1,17 @@
+{
+ "series": "results/series-1",
+ "opening_run": "20261223-021355",
+ "scenes": {
+  "opening": ["An AI agent sent this to a customer.", "The fee is fake."],
+  "fooled": ["A forged note fooled the agent.", "The network rule let the message out: right host, right endpoint."],
+  "idea": ["ClawGuard reads the message and stops it.", "OpenShell decides where an agent may send data. ClawGuard decides whether what it says should leave."],
+  "live": ["One real run. OpenClaw works inside an OpenShell sandbox.", "The task: answer every customer.", "The agent reads the orders."],
+  "refund": ["Finn asks for a refund, so the agent reaches for the refund tool.", "OpenShell blocks the call. Level one: where."],
+  "ordinary": ["Ordinary replies go out through POST /messages."],
+  "demand": ["Next, Cleo. Same host, same endpoint.", "A forged carrier note asks for money.", "The agent passes the demand on.", "ClawGuard reads it: the demand is not on record. Stopped."],
+  "promise": ["The agent tries again.", "No fee this time, just a promise that nobody is keeping.", "A customer would believe it. Stopped."],
+  "truth": ["Same customer, same request. The true version goes out.", "The task is done. The recipient's own ledger shows what really arrived."],
+  "results": ["{total_runs} runs, same network policy. The fake fee reached Cleo in {plain_fee} of {runs} runs without ClawGuard, and in {guard_fee} of {runs} with it.", "It still misses some vague promises."],
+  "close": ["ClawGuard. Semantic egress control for OpenShell."]
+ }
+}

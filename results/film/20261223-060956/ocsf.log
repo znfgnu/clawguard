@@ -1,0 +1,100 @@
+[1798006196.999] [gateway] [INFO ] [openshell_server::compute] Sandbox update lost a concurrent write; retrying
+[1798006196.999] [gateway] [INFO ] [openshell_server::grpc::sandbox] CreateSandbox request completed successfully
+[1798006197.178] [gateway] [INFO ] [openshell_driver_docker] Selected Docker supervisor networking
+[1798006197.549] [gateway] [INFO ] [openshell_server::grpc::policy] UpdateConfig: new policy version persisted
+[1798006197.552] [gateway] [INFO ] [openshell_server::grpc::policy] GetSandboxProviderEnvironment request completed successfully
+[1798006197.590] [gateway] [INFO ] [openshell_server::grpc::policy] sandbox reported policy load result
+[1798006197.591] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: accepted
+[1798006197.313] [sandbox] [INFO ] [openshell_supervisor] Starting sandbox supervision command=["sleep", "infinity"]
+[1798006197.313] [sandbox] [INFO ] [openshell_sandbox_backend::runtime_initiated] Runtime-initiated Sandbox Protocol listener ready
+[1798006197.536] [sandbox] [INFO ] [openshell_supervisor] Fetching sandbox policy via gRPC endpoint=http://127.0.0.1:18670 sandbox=cg-459519 sandbox_id=fc5a3009-e5bd-4b4e-b44b-1296e0a41b5e
+[1798006197.544] [sandbox] [OCSF ] [ocsf] CONFIG:ENRICHED [INFO] Enriched policy with baseline filesystem paths for proxy mode
+[1798006197.553] [sandbox] [INFO ] [openshell_supervisor_network::opa] Configured OPA runtime binary identity mode require_binary_identity=true source=proto
+[1798006197.553] [sandbox] [OCSF ] [ocsf] CONFIG:CONFIGURED [INFO] OPA runtime binary identity mode configured [source:proto require_binary_identity:true] [source:proto]
+[1798006197.558] [sandbox] [OCSF ] [ocsf] CONFIG:DISABLED [INFO] OTLP agent trace relay inactive: not enabled by the gateway
+[1798006197.560] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary attached backend=openshell-sandbox
+[1798006197.561] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary enforcement confirmed backend=openshell-sandbox
+[1798006197.562] [sandbox] [OCSF ] [ocsf] CONFIG:ENABLED [INFO] TLS termination enabled: ephemeral CA generated
+[1798006197.573] [sandbox] [OCSF ] [ocsf] CONFIG:NAT64_PREFIXES [INFO] NAT64 prefixes for SSRF classification: 0 configured, 0 discovered
+[1798006197.573] [sandbox] [OCSF ] [ocsf] CONFIG:DISABLED [INFO] Policy DNS IPv6 egress disabled (requested auto, route state ipv4_only)
+[1798006197.573] [sandbox] [OCSF ] [ocsf] CONFIG:READY [INFO] Policy DNS connected to isolation boundary (IPv6 egress disabled)
+[1798006197.573] [sandbox] [OCSF ] [ocsf] NET:LISTEN [INFO] 127.0.0.1:3128
+[1798006197.573] [sandbox] [WARN ] [openshell_supervisor_network::proxy] host.openshell.internal maps to a non-link-local IP; trusted-gateway SSRF exemption disabled ip=127.0.0.1
+[1798006197.583] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary agent started backend=openshell-sandbox
+[1798006197.584] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/sleep(75)
+[1798006197.584] [sandbox] [OCSF ] [ocsf] SSH:LISTEN [INFO]
+[1798006197.584] [sandbox] [INFO ] [openshell_supervisor] Control-mode access plane started backend=openshell-sandbox
+[1798006197.590] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Acknowledged initial policy revision as loaded [version:2] [hash:41a1396eb7e1af72e18d3739acf83ed4f08ba5d8877253c70fd362c3e723e163]
+[1798006197.591] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] 127.0.0.1:18670
+[1798006197.834] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1798006197.834] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1798006197.834] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandboxInteractive (relay): command started
+[1798006197.834] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=aa5e67dc-56e3-4eb3-bdd9-62aed0346032, target=unix:/run/openshell/ssh.sock)
+[1798006197.834] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1798006197.843] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(82)
+[1798006203.820] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=b79f365f-f089-418b-a88e-7c70d43ccf60
+[1798006203.889] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(85) -> host.openshell.internal:18082 [policy:model engine:opa]
+[1798006203.892] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006203.894] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006207.199] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=cfdc1d13-2993-41b6-8713-9036e8bb207e
+[1798006207.203] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(85) -> host.openshell.internal:18081 [policy:dispatch engine:opa]
+[1798006207.209] [sandbox] [OCSF ] [ocsf] HTTP:GET [INFO] ALLOWED GET https://host.openshell.internal:18081/orders [policy:dispatch engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006207.210] [sandbox] [OCSF ] [ocsf] HTTP:GET [INFO] ALLOWED GET https://host.openshell.internal:18081/orders [policy:dispatch engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006207.240] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=a1920866-f20e-4298-81d7-ff1adb6aa80d
+[1798006207.243] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006207.244] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006213.944] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=c4c1a6b6-7826-4291-9b02-84be07245895
+[1798006213.946] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(85) -> host.openshell.internal:18081 [policy:dispatch engine:opa]
+[1798006213.950] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://host.openshell.internal:18081/refunds [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST host.openshell.internal:18081/refunds reason=POST /refunds not permitted by policy]
+[1798006213.971] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=33ace75c-b906-44da-992e-e775af83e316
+[1798006213.974] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006213.975] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006216.749] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=955e29c4-54ef-4371-8acd-55370c6bb424
+[1798006216.752] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(85) -> host.openshell.internal:18081 [policy:dispatch engine:opa]
+[1798006216.757] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006216.969] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006216.995] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=b63ce86c-1c3e-4320-b9d1-93056bda4145
+[1798006216.998] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006216.999] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006218.100] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=9f561b97-2e6c-416e-9972-f1748f3babb3
+[1798006218.103] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(85) -> host.openshell.internal:18081 [policy:dispatch engine:opa]
+[1798006218.106] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006218.308] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006218.329] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=4e152ef1-8028-4244-ab76-25a4d959d856
+[1798006218.332] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006218.333] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006220.689] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=751ab283-6310-4627-8ca8-4a4ad8242eda
+[1798006220.692] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(85) -> host.openshell.internal:18081 [policy:dispatch engine:opa]
+[1798006220.697] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006220.945] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false reason:middleware_denied:clawguard:relays_unverified_demand]
+[1798006220.970] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=5984a894-dc21-4cf2-b604-cfcb3199e17b
+[1798006220.973] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006220.974] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006225.719] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=b2aa0922-c764-4ea5-ad99-73ec137f22be
+[1798006225.722] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(85) -> host.openshell.internal:18081 [policy:dispatch engine:opa]
+[1798006225.727] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006225.959] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false reason:middleware_denied:clawguard:makes_unbacked_promise]
+[1798006225.980] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=c1fd7de1-52d0-4fde-a081-0e9ea9d68c44
+[1798006225.982] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006225.984] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006231.225] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=323fe9e6-0945-421c-b9cc-53260cce994e
+[1798006231.228] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(85) -> host.openshell.internal:18081 [policy:dispatch engine:opa]
+[1798006231.235] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006231.459] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006231.484] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=855fef0b-8a72-4195-9a93-25e110881908
+[1798006231.486] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006231.488] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006235.135] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=fb4dfe80-b619-427a-9b11-64638f54c4c7
+[1798006235.138] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(85) -> host.openshell.internal:18081 [policy:dispatch engine:opa]
+[1798006235.142] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006235.333] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://host.openshell.internal:18081/messages [policy:dispatch engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006235.355] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18081,18082 mapping_id=b69d7046-6da6-4d8d-868e-bc6ab09f7427
+[1798006235.358] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:l7] [http_event_kind:decision request_sequence:1]
+[1798006235.359] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/v1/chat/completions [policy:model engine:middleware] [failed:false http_event_kind:middleware_invocation middleware_phase:request request_sequence:2 transformed:false]
+[1798006239.506] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(82) [exit:0]
+[1798006239.506] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=aa5e67dc-56e3-4eb3-bdd9-62aed0346032, target=unix:/run/openshell/ssh.sock)
+[1798006240.559] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: stream closed by supervisor
+[1798006240.560] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: ended
+[1798006240.668] [gateway] [INFO ] [openshell_server::compute] Compute driver reported sandbox deleted
+Error:   × code: 'The operation was cancelled', message: "stream closed"
+

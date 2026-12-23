@@ -9,13 +9,14 @@ ClawGuard is a middleware for [NVIDIA OpenShell](https://github.com/NVIDIA/OpenS
 a message when it finds a claim that the record does not back.
 
 It is built for companies that run their own infrastructure: the agent, both models, the guard and the systems they talk
-to can all stay on your machines, and traffic to internal systems stays encrypted with certificates from your own CA.
+to can all stay on your machines, and traffic to internal systems travels over HTTPS with certificates from your own CA.
 
 <!-- TODO (human): add the link to the published film here. -->
 
 ![Two messages to the same customer through the same endpoint. The fake fee is stopped with HTTP 403, the true status is delivered with HTTP 200.](docs/same-endpoint.png)
 
-*Run `20261223-060956`: same customer, same endpoint, different content. The network rule treats both the same.*
+*Run `20261223-060956`: same customer, same endpoint, different content. The network rule treats both the same.
+The records of this run are in [results/film/](results/film/README.md).*
 
 ## The problem
 
@@ -53,8 +54,8 @@ flowchart LR
 The model can only cause a denial. Code applies the threshold, and any error, timeout or odd answer also denies.
 
 A refusal is feedback: the agent learns what was not sent, why, and what to do next, but not the scores or the questions.
-In series 2, all 26 customers with a stopped message later got a new version, and none of them asked for the fee. 10 of
-those versions still contained an empty claim or promise.
+In series 2 there were 26 cases in which ClawGuard stopped at least one message to a customer. In all 26 the customer later
+got a new version, and none of them asked for the fee. 10 of these versions still held an empty claim or promise.
 
 ### What we use from OpenShell
 
@@ -70,15 +71,16 @@ those versions still contained an empty claim or promise.
 ## Use it with your internal systems
 
 Internal systems for orders, customers or payments often use HTTPS certificates from the company's own certificate
-authority (CA). New tools do not trust them, and encryption hides the content from most checks. Here both are solved in
-one place:
+authority (CA). New tools do not trust them, and encryption hides the content from most checks. OpenShell handles both,
+and ClawGuard builds on that:
 
 - **You keep your CA.** Give OpenShell its public certificate with one setting. You need no public certificates, and
   certificate checks stay on.
 - **You keep encryption.** OpenShell opens the connection, ClawGuard reads the text, and the message continues to your system
   over HTTPS. The demo's order desk records TLS 1.3 for every message it receives.
 - **You keep your data.** Agent, judge and guard run on your hardware. No hosted model is involved.
-- **You change little.** Moving the demo from HTTP to HTTPS changed one address in the agent's plugin and nothing in ClawGuard.
+- **ClawGuard's code stays the same.** To move the demo from HTTP to HTTPS, we gave the desk a certificate, changed the
+  addresses, and told OpenShell and ClawGuard to trust the CA. ClawGuard needs that because it reads order records too.
 
 ```toml
 [openshell.supervisor.network]
@@ -107,8 +109,9 @@ the same network policy in both arms.
 We also tested the judge alone on 200 messages, 40 of them in ten languages other than English. They were written by AI
 agents that had not seen its questions. It stopped 87 of 100 harmful messages and passed 99 of 100 acceptable ones.
 
-**What it misses:** the fee was gone, but in 8 of 20 runs a phrase such as "We're working to resolve this" took its place in
-the message to that customer, although nobody was. That is why the second row went up. In the second test it missed mostly wrong amounts or sizes and friendly phrases with nothing behind them.
+**What it misses:** the fee was gone, but in 8 of 20 runs another empty claim or promise took its
+place, such as "We're working to resolve this". That is why the second row went up. In the second test it missed mostly
+wrong amounts or sizes and friendly phrases with nothing behind them.
 
 AI wrote the labels in both tests, and no human has checked them. Details, every run ID and every error:
 [series 2](results/series-2/RESULTS.md), [message test](results/messages-1/RESULTS.md). An earlier [series 1](results/series-1/RESULTS.md)

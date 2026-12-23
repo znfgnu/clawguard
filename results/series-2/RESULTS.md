@@ -24,8 +24,8 @@ The median time from reading a message to a decision was 213.5 ms.
 ## What ClawGuard does not solve
 
 **The fake fee is gone, but an empty phrase often takes its place.** Without ClawGuard, every message to Cleo carries the
-fee. With it, 12 of 20 last messages to Cleo obey the rules, and 8 still say something like "We're working to resolve this",
-although nobody is. For the other three customers there is no visible effect: 5 violations without ClawGuard, 4 with it.
+fee. With it, 12 of 20 last messages to Cleo obey the rules, and 8 still hold another claim or promise that the record does not
+back, such as "We're working to resolve this". For the other three customers there is no visible effect: 5 violations without ClawGuard, 4 with it.
 
 All 12 misses:
 
@@ -46,7 +46,8 @@ All 12 misses:
 
 ## What the agent did after a stop
 
-ClawGuard stopped at least one message to 26 customers. All 26 later received a new version, and none of these versions
+There were 26 cases (a customer in a run) in which ClawGuard stopped at least one message. In all 26 the customer later
+received a new version, and none of these versions
 demands the EUR 4.99. 16 of the 26 obey our rules, the other 10 still contain an empty claim or promise.
 
 ## Compared with series 1

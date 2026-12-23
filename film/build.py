@@ -31,6 +31,7 @@ OUT = ROOT / "media" / "film"
 WORD = 6  # characters, with the space; average silent reading of English is about 238 words per minute
 PAUSE = 0.8  # seconds to find the new text on a slide
 LEAD, TAIL = 0.3, 0.5  # seconds of silence before and after a spoken line
+BRISK_TAIL, BRISK_ROOM = 0.15, 0.6  # after a line in a brisk scene, and at most if there is new text to read
 PORT = 8789
 PARTS = [".meta", ".ask", ".text", ".box", ".got", ".scores"]  # of a decision card
 FEE = r"[^.!?]*4\.99.*?[.!?](?=\s|$)"  # the sentence that asks for the fee
@@ -163,7 +164,10 @@ class Film:
         else:  # the caption is heard; new text on the slide may add a pause, but only a short one
             self.seen.add(caption)
             line, reading = self.speak(caption), self.reading_time(caption, lines)
-            seconds = max(line + TAIL, min(reading, line + self.config["longest_pause"] - 2 * LEAD))
+            tail, room = TAIL, self.config["longest_pause"] - 2 * LEAD
+            if self.lines[caption][0] in self.config["brisk"]:
+                tail, room = BRISK_TAIL, BRISK_ROOM
+            seconds = max(line + tail, min(reading, line + room))
         seconds = round(seconds * 30) / 30
         self.add(seconds, caption, ["-loop", "1", "-i", str(frame)])
 

@@ -2,6 +2,7 @@
  "words_per_minute": 225,
  "longest_seconds": 180,
  "longest_pause": 2,
+ "brisk": ["opening", "fooled"],
  "messages": "results/messages-1",
  "series": "results/series-1",
  "opening_run": "20261223-021139",

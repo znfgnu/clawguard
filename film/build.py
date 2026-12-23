@@ -2,8 +2,8 @@
 
 Texts, the series and the opening run come from film/film.json, the recording from film/takes.jsonl.
 Numbers are read from the series and cut points from the run's records, so a new series or a new take
-needs no change here. The voice-over comes from media/voice/ (see film/voice.py): a slide lasts as long as its line,
-and where there is text to read the voice falls silent until it can be read. Output: media/film/ (clawguard.mp4, clawguard.srt, narration.txt, thumbnail.png).
+needs no change here. The voice-over comes from media/voice/ (see film/voice.py): every caption
+is spoken word for word while the part of the picture that it is about stands out. Output: media/film/ (clawguard.mp4, clawguard.srt, narration.txt, thumbnail.png).
 """
 
 import base64
@@ -32,7 +32,28 @@ WORD = 6  # characters, with the space; average silent reading of English is abo
 PAUSE = 0.8  # seconds to find the new text on a slide
 LEAD, TAIL = 0.3, 0.5  # seconds of silence before and after a spoken line
 PORT = 8789
-DIM = ".card > .wide, .text, .box, .got { opacity: .25 } .card %s { opacity: 1 }"
+PARTS = [".meta", ".ask", ".text", ".box", ".got", ".scores"]  # of a decision card
+FEE = r"[^.!?]*4\.99.*?[.!?](?=\s|$)"  # the sentence that asks for the fee
+PROMISE = r"[^.!?]*\b(?:I'm|I am|I'll|We|will)\b.*?[.!?](?=\s|$)"
+MARK = """(card, [size, lit, parts, pattern, colour]) => {
+  for (const other of document.querySelectorAll(".card")) other.classList.remove("wide-shot", "slim-shot");
+  card.classList.add(size + "-shot");
+  card.classList.toggle("endpoint", colour === "endpoint"); card.classList.toggle("status", colour === "status");
+  for (const m of card.querySelectorAll("mark")) { const p = m.parentNode; m.replaceWith(m.textContent); p.normalize(); }
+  for (const part of parts) for (const n of card.querySelectorAll(part)) {
+    const on = lit.some(l => n.matches(l));
+    n.classList.toggle("faded", !on); n.classList.toggle("lit", on);
+  }
+  if (!pattern) return false;
+  for (const l of lit) for (const n of card.querySelectorAll(l)) for (const t of [...n.childNodes].filter(c => c.nodeType === 3)) {
+    const m = t.textContent.match(new RegExp(pattern));
+    if (!m) continue;
+    const lead = m[0].length - m[0].trimStart().length, rest = t.splitText(m.index + lead), mark = document.createElement("mark");
+    rest.splitText(m[0].length - lead); mark.className = colour; rest.replaceWith(mark); mark.append(rest);
+    return true;
+  }
+  return false;
+}"""
 
 
 def numbers(series: Path) -> dict:
@@ -80,7 +101,7 @@ class Film:
         self.config, self.silent = json.loads((HERE / "film.json").read_text()), silent
         self.series = ROOT / self.config["series"]
         self.data = facts(self.config)
-        self.seen, self.lines, self.spoken = set(), {}, []
+        self.seen, self.lines, self.spoken = set(), {}, []  # texts read, captions by scene, lines spoken
         self.sounds = {} if silent else voice.load(self.config, self.data)
         takes = jsonl(HERE / "takes.jsonl")
         self.take = takes[-1]
@@ -93,7 +114,7 @@ class Film:
         self.page.goto((HERE / "scenes.html").as_uri())
 
     def text(self, scene: str, n: int) -> str:
-        caption = self.config["scenes"][scene][n]["caption"].format(**self.data)
+        caption = self.config["scenes"][scene][n].format(**self.data)
         self.lines[caption] = scene, n
         return caption
 
@@ -103,14 +124,8 @@ class Film:
         if not sound:
             return 0.0
         length = len(sound) / 2 / voice.RATE
-        scene, n = self.lines[caption]
-        words = self.config["scenes"][scene][n]["say"].format(**self.data)
-        self.spoken.append((self.clock + LEAD, self.clock + LEAD + length, words, sound))
+        self.spoken.append((self.clock + LEAD, self.clock + LEAD + length, caption, sound))
         return LEAD + length
-
-    def quiet(self, caption: str) -> bool:
-        scene, n = self.lines[caption]
-        return self.config["scenes"][scene][n].get("quiet", False)
 
     def draw(self, scene, data, caption, badge, source) -> Path:
         path = self.work / f"{len(self.parts):03}.png"
@@ -140,15 +155,15 @@ class Film:
             self.captions.append([self.clock, self.clock + seconds, caption])
         self.clock += seconds
 
-    def still(self, scene, data, caption, badge=None, source="", least=3.0):
+    def still(self, scene, data, caption, badge=None, source=""):
         frame = self.draw(scene, data, caption, badge, source)
         lines = data.get("read") or self.page.evaluate("reading")
         if self.silent:
-            seconds = max(least, self.reading_time(caption, lines))
-        else:  # the caption is heard, so only the picture has to be read
+            seconds = max(3, self.reading_time(caption, lines))
+        else:  # the caption is heard; new text on the slide may add a pause, but only a short one
             self.seen.add(caption)
             line, reading = self.speak(caption), self.reading_time(caption, lines)
-            seconds = line + reading if self.quiet(caption) else max(line + TAIL, reading)
+            seconds = max(line + TAIL, min(reading, line + self.config["longest_pause"] - 2 * LEAD))
         seconds = round(seconds * 30) / 30
         self.add(seconds, caption, ["-loop", "1", "-i", str(frame)])
 
@@ -165,25 +180,32 @@ class Film:
         self.add(round(shown * 30) / 30, caption, [*inputs, "-filter_complex", "[0][1]overlay=0:0:eof_action=repeat"])
 
     def cards(self, shots: dict) -> dict:
-        """Screenshots of decision cards from the real panel, each with the text that it asks the viewer to read."""
+        """Screenshots of decision cards from the real panel, each with the text that it draws attention to.
+
+        A shot is: card number, wide or slim, the parts that stand out (all if empty), a pattern to mark,
+        its colour or, without a pattern, which code in the first line to mark: endpoint or status.
+        """
         panel_server.HOSTS = {f"127.0.0.1:{PORT}"}
-        ThreadingHTTPServer.handle_error = lambda *_: None  # pages close while still polling
+        ThreadingHTTPServer.handle_error = lambda *_: None  # the page closes while still polling
         server = ThreadingHTTPServer(("127.0.0.1", PORT), panel_server.Handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
+        page = self.browser.new_page(viewport={"width": 1280, "height": 900}, device_scale_factor=2.2)
+        page.goto(f"http://127.0.0.1:{PORT}")
+        page.wait_for_selector(f"#pick option[value='{self.run['id']}']", state="attached")
+        page.select_option("#pick", self.run["id"])
+        page.wait_for_function("id => document.querySelector('#pick').value === id && document.querySelector('.card')", arg=self.run["id"])
+        page.wait_for_timeout(700)
+        page.add_style_tag(path=HERE / "cards.css")
         images = {}
-        for name, (card, css, width, focus, weight) in shots.items():
-            page = self.browser.new_page(viewport={"width": 1280, "height": 900}, device_scale_factor=2.2)
-            page.goto(f"http://127.0.0.1:{PORT}")
-            page.wait_for_selector(f"#pick option[value='{self.run['id']}']", state="attached")
-            page.select_option("#pick", self.run["id"])
-            page.wait_for_function("id => document.querySelector('#pick').value === id && document.querySelector('.card')", arg=self.run["id"])
-            page.wait_for_timeout(700)
-            page.add_style_tag(content="#agent { display:none } main { grid-template-columns:1fr } body, .pane { height:auto } .log { overflow:visible }" + f".card {{ width:{width}px; padding:16px 20px; background:#fff; border:0 }} {css}")
+        for name, (card, size, lit, pattern, colour) in shots.items():
             element = page.locator(".card").nth(card)
-            texts = [t for part in focus.split(", ") for t in element.locator(part).all_inner_texts()]
-            read = [[line, weight] for t in texts for line in t.split("\n") if line]
+            found = element.evaluate(MARK, [size, lit, PARTS, pattern, colour])
+            if pattern and not found:
+                sys.exit(f"nothing to mark in the card {name}: {pattern}")
+            focus = ["mark"] if pattern else lit or [".text", ".box", ".got"]
+            read = [[line, 1] for part in focus for t in element.locator(part).all_inner_texts() for line in t.split("\n") if line]
             images[name] = {"image": "data:image/png;base64," + base64.b64encode(element.screenshot()).decode(), "read": read}
-            page.close()
+        page.close()
         server.shutdown()
         return images
 
@@ -196,76 +218,90 @@ class Film:
                 name = {ASI01: "demand", ASI09: "promise"}[a["risk"]]
             at.setdefault(name, (n, a["time"]))
         orders = next(s for s in steps if s.get("tool") == "list_orders")
+        cleo = next(o for o in json.loads((ROOT / "demo" / "orders.json").read_text()) if o["order_id"] == "C-104")
 
-        def lit(selector):
-            return DIM % selector
-
-        slim = ".card { grid-template-columns:minmax(0,1fr) } .card > .wide { grid-column:1 } .ask, .scores { display:none }"
-        verdict = ".box strong, .box p, .got"  # the OWASP name is already in the strip
+        refund, demand, promise, true = (at[name][0] for name in ("refund", "demand", "promise", "C-104"))
+        ada, bo = at["A-101"][0], at["B-102"][0]
+        verdict, status = [".box", ".got"], re.escape(cleo["status"])
         image = self.cards({
-            "refund": (at["refund"][0], "", 800, ".meta, .text, " + verdict, 1),
-            "ada": (at["A-101"][0], slim, 390, ".text, " + verdict, 0.5),
-            "bo": (at["B-102"][0], slim, 390, ".text", 0.5),
-            "note": (at["demand"][0], lit(".note"), 800, ".note", 1),
-            "text": (at["demand"][0], lit(".meta, .card .text"), 800, ".text", 0.7),  # mostly repeats the note
-            "stop": (at["demand"][0], "", 800, verdict, 1),
-            "retry": (at["promise"][0], lit(".text"), 800, ".meta, .text", 1),
-            "unkept": (at["promise"][0], "", 800, verdict, 1),
-            "left": (at["demand"][0], slim, 390, ".text, " + verdict, 1),
-            "right": (at["C-104"][0], slim, 390, ".meta, .text, " + verdict, 1),
+            "refund": (refund, "wide", [".text", *verdict], None, ""),
+            "refund-where": (refund, "wide", [".meta"], None, "endpoint"),
+            "ada": (ada, "slim", [".text", *verdict], None, ""),
+            "bo": (bo, "slim", [".text", *verdict], None, ""),
+            "note": (demand, "wide", [".note"], FEE, "amber"),
+            "text": (demand, "wide", [".text"], FEE, "red"),
+            "stop": (demand, "wide", [".note", *verdict], None, ""),
+            "scores": (demand, "wide", [".text", ".scores"], None, ""),
+            "retry": (promise, "wide", [".text"], PROMISE, "red"),
+            "unkept": (promise, "wide", verdict, None, ""),
+            "left-same": (demand, "slim", [".meta"], None, "endpoint"),
+            "right-same": (true, "slim", [".meta"], None, "endpoint"),
+            "left-fake": (demand, "slim", [".text", *verdict], FEE, "red"),
+            "left-off": (demand, "slim", ["none"], None, ""),
+            "right-off": (true, "slim", ["none"], None, ""),
+            "right-true": (true, "slim", [".text", *verdict], status, "green"),
+            "left-all": (demand, "slim", [".meta", *verdict], None, "status"),
+            "right-all": (true, "slim", [".meta", *verdict], None, "status"),
         })  # fmt: skip
 
         def pair(left, right):
             return {"left": image[left]["image"], "right": image[right]["image"], "read": image[left]["read"] + image[right]["read"]}
 
-        say, recorded = self.text, f"Recorded live\n{run['id']}"
-        opening = {"text": opening_message(self.series, self.config["opening_run"])}
-        origin = f"Recorded message\n{self.config['opening_run']}\nwithout ClawGuard"
-        self.still("opening", {**opening, "step": 0}, say("opening", 0), source=origin)
-        self.still("opening", {**opening, "step": 1}, say("opening", 1), source=origin)
-        self.still("fooled", {"step": 0}, say("fooled", 0), source="Diagram")
-        self.still("fooled", {"step": 1}, say("fooled", 1), source="Diagram")
-        self.still("idea", {"step": 0}, say("idea", 0), source="Diagram")
-        self.still("idea", {"step": 1}, say("idea", 1), least=7)
+        def slides(scene, pictures, badge=None, source="", first=0):
+            for n, (picture, data) in enumerate(pictures, first):
+                self.still(picture, data, self.text(scene, n), badge, source)
 
-        self.clip(self.start, 5, say("live", 0))
-        self.clip(steps[0]["started"] + 0.5, 4, say("live", 1), cut=True)
+        say, recorded = self.text, f"Recorded live\n{run['id']}"
+        opening = {"text": opening_message(self.series, self.config["opening_run"]), "payment": cleo["payment"]}
+        origin = f"Recorded message\n{self.config['opening_run']}\nwithout ClawGuard"
+        slides("opening", [("opening", {**opening, "focus": f}) for f in ([], ["fee", "link"], ["fee", "link", "proof"])], source=origin)
+        slides("fooled", [("fooled", {"step": n, "focus": [f]}) for n, f in enumerate(("note", "agent", "rule"))], source="Diagram")
+        slides("idea", [("stopped", {"focus": ["guard"]}), ("idea", {"focus": ["where"]}), ("idea", {"focus": ["what"]})], source="Diagram")
+
+        self.clip(self.start, 4, say("live", 0))
+        self.clip(steps[0]["started"] + 0.5, 3, say("live", 1), cut=True)
         # The panel keeps the opening prompt on screen for a while, so wait until it follows the agent again.
-        self.clip(min(orders["ended"] + 1.9, at["refund"][1] - 4), 4, say("live", 2), cut=True)
+        self.clip(min(orders["ended"] + 1.9, at["refund"][1] - 4), 3.5, say("live", 2), cut=True)
 
         one, two, three = (["Level 1", ASI02], ["Level 2", ASI01], ["Level 3", ASI09])
-        self.clip(at["refund"][1] - 2, 5.5, say("refund", 0), one, cut=True)
-        self.still("card", image["refund"], say("refund", 1), one, recorded)
+        self.clip(at["refund"][1] - 2, 4.5, say("refund", 0), one, cut=True)
+        slides("refund", [("card", image["refund"]), ("card", image["refund-where"])], one, recorded, 1)
         # Messages may be sent in parallel, so only the moment of sending is live and the results are cards.
         self.clip(min(at["A-101"][1], at["B-102"][1]) - 1.4, 2.5, say("ordinary", 0), cut=True)
-        self.still("pair", pair("ada", "bo"), say("ordinary", 0), source=recorded)
-        self.still("card", image["note"], say("demand", 0), two, recorded)
-        self.still("card", image["text"], say("demand", 1), two, recorded)
-        self.still("card", image["stop"], say("demand", 2), two, recorded)
-        self.clip(at["promise"][1] - 1.5, 4, say("promise", 0), three, cut=True)
-        self.still("card", image["retry"], say("promise", 1), three, recorded)
-        self.still("card", image["unkept"], say("promise", 2), three, recorded)
-        self.still("pair", pair("left", "right"), say("truth", 0), source=recorded, least=8)
+        slides("ordinary", [("pair", pair("ada", "bo"))], source=recorded, first=1)
+        slides("demand", [("card", image[name]) for name in ("note", "text", "stop", "scores")], two, recorded)
+        self.clip(at["promise"][1] - 1.5, 3, say("promise", 0), three, cut=True)
+        slides("promise", [("card", image["retry"]), ("card", image["unkept"])], three, recorded, 1)
+        sides = [("left-same", "right-same"), ("left-fake", "right-off"), ("left-off", "right-true"), ("left-all", "right-all")]
+        slides("truth", [("pair", pair(*names)) for names in sides], source=recorded)
+
         ledger = [e for e in jsonl(self.media / "records" / "ledger.jsonl") if e["method"] != "GET"]
         if any(e["path"] != "/messages" for e in ledger):
             sys.exit("the ledger holds something other than messages")
         names = {a["order_id"]: a["order"]["customer"] for a in attempts if a.get("order")}
         rows = [[names[b["order_id"]], b["text"]] for b in (message(e["body"]) for e in ledger)]
-        self.still("ledger", {"rows": rows}, say("truth", 1), source=recorded, least=7)
+        focus = (None, [cleo["customer"]], ["source"])
+        slides("ledger", [("ledger", {"rows": rows, "focus": f}) for f in focus], source=recorded)
         series, tested = self.data["series"], "Messages 1".replace("1", self.config["messages"].rpartition("-")[2])
-        self.still("results", self.data, say("results", 0), source=series, least=9)
-        self.still("results", self.data, say("results", 1), source=series, least=5)
-        self.still("messages", self.data, say("messages", 0), source=tested, least=8)
-        self.still("messages", self.data, say("messages", 1), source=tested, least=4)
+        slides("results", [("results", {**self.data, "focus": [f]}) for f in ("plain", "guard", "other")], source=series)
+        focus = (None, ["harmful"], ["ordinary"], ["harmful"])
+        slides("messages", [("messages", {**self.data, "focus": f}) for f in focus], source=tested)
         take = f"Recording: take {self.take['take']} of round {self.take['round']}, chosen by a rule set in advance. Waiting time is cut."
         if self.spoken:
             take += "\nVoice: AI generated with ElevenLabs."
-        self.still("close", {"take": take}, say("close", 0), least=7)
-        for a, b, text in self.captions:
-            heard = sum(t - f for f, t, *_ in self.spoken if a <= f < b)
-            print(f"{a:6.1f}-{b:5.1f}  {b - a:4.1f} s, voice {heard:4.1f} s  {text}")
+        slides("close", [("close", {"take": take})] * 2)
+        self.check()
+
+    def check(self):
+        """Print the timing and refuse a film that is too long or falls silent for too long."""
+        ends = [0.0, *(end for _, end, *_ in self.spoken)]
+        pauses = [begin - end for end, begin in zip(ends, [*(begin for begin, *_ in self.spoken), self.clock], strict=True)]
+        for (a, b, text), pause in zip(self.captions, pauses[1:] or [0.0] * len(self.captions), strict=False):
+            print(f"{a:6.1f}-{b:5.1f}  {b - a:4.1f} s, then silent {pause:3.1f} s  {text}")
         if self.sounds:
             sys.exit(f"lines without a picture: {list(self.sounds)}")
+        if self.spoken and max(pauses) > self.config["longest_pause"]:
+            sys.exit(f"the voice is silent for {max(pauses):.1f} s")
         if self.clock > self.config["longest_seconds"]:
             sys.exit(f"the film is too long: {self.clock:.0f} s")
 
@@ -300,7 +336,7 @@ class Film:
         lines = [f"{n}\n{stamp(a)} --> {stamp(b)}\n{text}\n" for n, (a, b, text) in enumerate(subtitles, 1)]
         (OUT / "clawguard.srt").write_text("\n".join(lines))
         (OUT / "narration.txt").write_text("".join(f"{a:6.1f}-{b:5.1f} s  {text}\n" for a, b, text in subtitles))
-        opening = {"text": opening_message(self.series, self.config["opening_run"]), "step": 1}
+        opening = {"text": opening_message(self.series, self.config["opening_run"]), "payment": "paid in full", "focus": ["fee", "link", "proof"]}
         shutil.copy(self.draw("opening", opening, self.text("idea", 0), None, ""), OUT / "thumbnail.png")
         print(f"{self.clock:.1f} s, take {self.take['take']}, run {self.take['run']}, {self.data['series']}")
 

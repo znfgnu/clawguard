@@ -1,0 +1,18 @@
+/* Decision cards as the film shows them: one part stands out, the rest steps back. */
+#agent { display: none }
+main { grid-template-columns: 1fr }
+body, .pane { height: auto }
+.log { overflow: visible }
+.wide-shot, .slim-shot { padding: 16px 20px; background: #fff; border: 0 }
+.wide-shot { width: 800px }
+.slim-shot { width: 390px; grid-template-columns: minmax(0, 1fr) }
+.slim-shot > .wide { grid-column: 1 }
+.slim-shot .ask, .slim-shot .scores { display: none }
+.faded { opacity: .25 }
+.box.lit { box-shadow: 0 0 0 3px #ffd66b }
+.endpoint .meta.lit code:first-of-type, .status .meta.lit code:last-of-type { background: #ffe9b8; box-shadow: 0 0 0 4px #ffe9b8; border-radius: 3px }
+.scores.lit b { background: #ffe9b8; box-shadow: 0 0 0 3px #ffe9b8; border-radius: 3px }
+mark { color: inherit; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+mark.amber { background: #ffe9b8 }
+mark.red { background: #ffd9d5; color: #b3261e }
+mark.green { background: #cdebd9; color: #1d6b45 }

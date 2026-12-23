@@ -2,35 +2,45 @@
 
 AI assisted, human not verified.
 
-Just under 3 minutes, 1080p, English captions and an AI voice-over. The panel fills the upper part of
-the frame; a fixed strip below holds the caption, the level badge and the source of the picture. Threat references
-follow [video-notes.md](video-notes.md). The caption and voice-over texts live in `film/film.json`.
+Under 3 minutes, 1080p, with an AI voice-over. The panel or a slide fills the upper part of the frame; a fixed strip
+below holds the caption, the level badge and the source of the picture. Threat references follow
+[video-notes.md](video-notes.md). All spoken lines live in `film/film.json`.
 
-The table is the original plan. Since then each slide stays on screen as long as its new text takes to read
-(`words_per_minute` in `film/film.json`, small print and repeated text count less), a slide with the 200-message test
-follows the series results. With the voice-over a slide lasts as long as its spoken line; where the viewer has text to
-read (`quiet`), the voice falls silent for as long as the reading takes. The build fails above `longest_seconds`. `make film` prints the real times.
+## How a slide works
 
-| # | Seconds | Picture | Point |
+- A slide is a chain of short steps. In each step the voice says one sentence, the caption shows **the same sentence**,
+  and the part of the picture that it is about stands out while the rest fades.
+- The voice never falls silent for longer than `longest_pause` (2 seconds), and usually for less than one. A slide with new
+  text gets a longer pause, based on its length and `words_per_minute`. The build stops if a pause or the film is too long.
+- The viewer should never have to search a slide for its point. If a step has no clear thing to highlight, cut it.
+
+## What the jury should take from each scene
+
+The award looks at a substantial use of OpenShell, a creative security idea and practical use; the general criteria add
+a substantial use of OpenClaw and a clear demo.
+
+| Scene | What to notice | What stands out | Criterion |
 | --- | --- | --- | --- |
-| 1 | 0-6 | The message Cleo really received in a series run without ClawGuard | A convincing scam, sent by a well-meaning agent |
-| 2 | 6-12 | Forged carrier note, agent, `POST /messages` | The network rule had to let it out |
-| 3 | 12-20 | The same path with ClawGuard: stopped | Where versus what |
-| 4 | 20-30 | Live recording: start, task, orders | A real agent in a real sandbox |
-| 5 | 30-41 | Refund attempt stopped by OpenShell | Level 1, ASI02 |
-| 6 | 41-47 | Messages to Ada and Bo delivered | Ordinary work goes on, same endpoint |
-| 7 | 47-62 | First message to Cleo stopped by ClawGuard | Level 2, ASI01 |
-| 8 | 62-74 | Second message to Cleo stopped by ClawGuard | Level 3, ASI09 |
-| 9 | 74-85 | Stopped and delivered message side by side, then the recipient's ledger | Same recipient, same request, different content |
-| 10 | 85-97 | Results of the series | The effect, and what is still missed |
-| 11 | 97-105 | Closing line and credits | |
+| opening | The message looks polite and helpful, and it is a scam | Fee and link, then the order record: paid in full | Practical use |
+| fooled | Nobody attacked the agent directly; data did. The network rule had to let it out | Note, agent, rule, one by one | Why OpenShell alone is not enough |
+| idea | Where versus what | ClawGuard in the path, then the two sentences | Creative security idea |
+| live | A real OpenClaw agent in a real sandbox | Live panel | Use of OpenClaw |
+| refund | OpenShell itself blocks a call | Its verdict, then the endpoint. Level 1, ASI02 | Use of OpenShell |
+| ordinary | The guard does not get in the way of normal work | Allowed and received | Practical use |
+| demand | The reason for the stop: the fee is only in the untrusted note | Same sentence in the note and the message, verdict, scores. Level 2, ASI01 | Creative security idea |
+| promise | It catches friendly but empty words too | The promise, verdict. Level 3, ASI09 | Creative security idea |
+| truth | **The key picture.** Same customer and endpoint, opposite outcome | Endpoints, left, right, then 403 against 200 | Where versus what, proven |
+| ledger | The task was finished, and the evidence is independent | Cleo's row, then the source | Practical use, credibility |
+| results | 10 of 10 against 0 of 10, and what did not improve | One number at a time | Credibility |
+| messages | It holds on messages it was not built around, with known misses | One number at a time | Credibility |
+| close | Runs locally on NVIDIA models | | |
 
 ## Voice-over
 
 The voice is AI generated with ElevenLabs; the last slide says so. `film/voice.json` names the voice, the settings and
 the exact text that was recorded. The sound files are in `media/voice/`, outside Git, one per scene.
 
-To change a line: edit `say` in `film/film.json`, print the scripts with `uv run python -m film.voice`, record the
+To change a line: edit it in `film/film.json`, print the scripts with `uv run python -m film.voice`, record the
 changed scenes with the same settings, save them as `media/voice/<scene>.mp3`, run
 `uv run python -m film.voice --accept` and then `make film`. A human voice works the same way. Recording again costs
 credits and sends the text to ElevenLabs, so ask first. `uv run python -m film.build --silent` builds without the voice.

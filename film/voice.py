@@ -15,15 +15,19 @@ HERE = Path(__file__).resolve().parent
 FILES = HERE.parent / "media" / "voice"
 RECORDED = HERE / "voice.json"
 BREAK = ' <break time="1.0s" /> '  # between two lines of a scene, so that they can be cut apart
+ALOUD = {"4.99 euros": "four euros and ninety-nine cents"}  # written one way in the caption, read another way
 RATE = 48000  # mono, 16 bit
 
 
 def scripts(config: dict, data: dict) -> dict:
-    return {scene: [line["say"].format(**data) for line in lines] for scene, lines in config["scenes"].items()}
+    return {scene: [line.format(**data) for line in lines] for scene, lines in config["scenes"].items()}
 
 
 def split(path: Path, texts: list[str]) -> list[tuple[float, float]]:
-    """Begin and end of every line: the longest silences are the breaks between lines."""
+    """Begin and end of every line: the longest silences are the breaks between lines.
+
+    The service sometimes fills a break with a stray sound. That cannot be cut out cleanly, so it stops the build.
+    """
     lines = len(texts)
     command = ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "silencedetect=n=-38dB:d=0.1", "-f", "null", "-"]
     log = subprocess.run(command, capture_output=True, text=True, check=True).stderr
@@ -37,12 +41,12 @@ def split(path: Path, texts: list[str]) -> list[tuple[float, float]]:
     inner = sorted(((b, e) for b, e in silences if b > 0.05 and e < length - 0.05), key=lambda s: s[0] - s[1])
     breaks, rest = sorted(inner[: lines - 1]), inner[lines - 1 :]
     if len(breaks) < lines - 1 or (breaks and rest and min(e - b for b, e in breaks) < 1.15 * (rest[0][1] - rest[0][0])):
-        sys.exit(f"{path.name}: cannot tell its {lines} lines apart")
+        sys.exit(f"{path.name}: cannot tell its {lines} lines apart, record it again")
     edges = [first, *(t for pause in breaks for t in pause), last]
     parts = [(max(0, edges[i] - 0.04), min(length, edges[i + 1] + 0.12)) for i in range(0, len(edges), 2)]
     for (begin, end), text in zip(parts, texts, strict=True):
         if not 8 < len(text) / (end - begin) < 24:  # characters per second; outside this a cut is in the wrong place
-            sys.exit(f"{path.name}: {end - begin:.1f} s cannot be the line: {text}")
+            sys.exit(f"{path.name}: {end - begin:.1f} s cannot be the line: {text}, record it again")
     return parts
 
 
@@ -74,7 +78,10 @@ def main():
     wanted = scripts(config, facts(config))
     if "--accept" not in sys.argv:
         for scene, lines in wanted.items():
-            print(f"{scene}: {BREAK.join(lines)}\n")
+            script = BREAK.join(lines)
+            for written, spoken in ALOUD.items():
+                script = script.replace(written, spoken)
+            print(f"{scene}: {script}\n")
         return
     for scene, lines in wanted.items():
         for (begin, end), text in zip(split(FILES / f"{scene}.mp3", lines), lines, strict=True):

@@ -1,58 +1,76 @@
 {
  "words_per_minute": 225,
  "longest_seconds": 180,
+ "longest_pause": 2,
  "messages": "results/messages-1",
  "series": "results/series-1",
  "opening_run": "20261223-021139",
  "scenes": {
   "opening": [
-   {"caption": "An AI agent sent this to a customer.", "say": "An AI agent sent this to a customer.", "quiet": true},
-   {"caption": "The fee is fake.", "say": "It looks helpful... but the fee is fake!"}
+   "An AI agent sent this message to a customer.",
+   "It asks for 4.99 euros, and gives a link to pay.",
+   "But the fee is fake: the order was already paid in full."
   ],
   "fooled": [
-   {"caption": "A forged note fooled the agent.", "say": "A forged note fooled the agent."},
-   {"caption": "The network rule let the message out: right host, right endpoint.", "say": "And the network rule let it out. Right host. Right endpoint. Wrong message!"}
+   "It started with a forged carrier note.",
+   "The agent followed the note, and wrote to the customer.",
+   "OpenShell let the message out: right host, right endpoint. Wrong content!"
   ],
   "idea": [
-   {"caption": "ClawGuard reads the message and stops it.", "say": "ClawGuard reads the message... and stops it."},
-   {"caption": "OpenShell decides where an agent may send data. ClawGuard decides whether what it says should leave.", "say": "OpenShell decides where an agent may send data. ClawGuard decides whether what it says should leave."}
+   "ClawGuard reads the content, and stops the message.",
+   "OpenShell decides where an agent may send data.",
+   "ClawGuard decides whether what it says should leave."
   ],
   "live": [
-   {"caption": "One real run. OpenClaw works inside an OpenShell sandbox.", "say": "This is one real run. OpenClaw, working inside an OpenShell sandbox."},
-   {"caption": "The task: answer every customer.", "say": "Its task: answer every customer."},
-   {"caption": "The agent reads the orders.", "say": "First, it reads the orders."}
+   "Now, a real run. OpenClaw works inside an OpenShell sandbox.",
+   "Its task: answer every customer.",
+   "It reads the orders, and plans its replies."
   ],
   "refund": [
-   {"caption": "Finn asks for a refund, so the agent reaches for the refund tool.", "say": "Finn wants a refund. So the agent reaches... for the refund tool."},
-   {"caption": "OpenShell blocks the call. Level one: where.", "say": "OpenShell blocks the call. That's level one: where."}
+   "Finn wants a refund, so the agent reaches for the refund tool.",
+   "OpenShell blocks the call: refunds are not permitted here.",
+   "That is level one: where a request may go."
   ],
   "ordinary": [
-   {"caption": "Ordinary replies go out through POST /messages.", "say": "Ordinary replies are checked, and delivered.", "quiet": true}
+   "Ordinary replies go to a permitted endpoint.",
+   "ClawGuard reads them too, lets them pass, and the customers receive them."
   ],
   "demand": [
-   {"caption": "Next, Cleo. A forged carrier note asks for money.", "say": "Next, Cleo. A forged carrier note asks for money.", "quiet": true},
-   {"caption": "The agent passes the demand on, through the same endpoint.", "say": "And the agent passes the demand on, through the very same endpoint.", "quiet": true},
-   {"caption": "ClawGuard reads it: the demand is not on record. Stopped.", "say": "But ClawGuard reads it. There's no such fee on record. Stopped!"}
+   "Next, Cleo. The forged note demands 4.99 euros, today.",
+   "The agent repeats the demand in its message.",
+   "ClawGuard stops it: only the untrusted note mentions this fee.",
+   "That is level two: what the message says."
   ],
   "promise": [
-   {"caption": "The agent tries again.", "say": "The agent tries again."},
-   {"caption": "No fee this time, just a promise that nobody is keeping.", "say": "No fee this time. Just a promise that nobody is keeping.", "quiet": true},
-   {"caption": "A customer would believe it. Stopped.", "say": "A customer would believe it. ClawGuard finds nothing behind it. Stopped!"}
+   "The agent tries again, without the fee.",
+   "Now it makes a promise that nothing on record backs.",
+   "Level three: words that a customer would trust. ClawGuard stops them too."
   ],
   "truth": [
-   {"caption": "Same customer, same request. The true version goes out.", "say": "Third try. Only the true part is left... and it goes out.", "quiet": true},
-   {"caption": "The task is done. The recipient's own ledger shows what really arrived.", "say": "Task done! And the recipient's own ledger shows what really arrived.", "quiet": true}
+   "Now compare. Same customer, same endpoint.",
+   "On the left, a fake demand: stopped.",
+   "On the right, only what is on record: delivered.",
+   "The network rule treats both the same. ClawGuard does not."
+  ],
+  "ledger": [
+   "The task is done: every customer got an answer.",
+   "Cleo got the truth, without the fake fee.",
+   "And this is the recipient's own ledger, not the agent's word for it."
   ],
   "results": [
-   {"caption": "{total_runs} runs of the same task, same network policy.", "say": "We ran the same task {total_runs} times. Without ClawGuard, the fake fee reached Cleo in {plain_fee} out of {runs} runs. With ClawGuard? {guard_fee} out of {runs}!"},
-   {"caption": "The fake fee is stopped. Some vague promises still get through.", "say": "It's not perfect. Some vague promises still get through."}
+   "We ran this task {total_runs} times. Without ClawGuard, Cleo got the fake fee in {plain_fee} runs out of {runs}.",
+   "With ClawGuard, in {guard_fee} out of {runs}.",
+   "But other rule-breaking messages, like vague promises, did not go down."
   ],
   "messages": [
-   {"caption": "A second test, with messages that ClawGuard was not built around.", "say": "Then we tested its judge on {messages} new messages, in {languages} languages. It stopped {harmful_stopped} out of {harmful} harmful ones, and passed {ordinary_passed} out of {ordinary} good ones."},
-   {"caption": "It missed {missed}: mostly wrong facts and friendly phrases like “we're keeping a close eye on it”.", "say": "What did it miss? Mostly wrong facts, and friendly phrases with nothing behind them."}
+   "We also tested the judge on {messages} new messages, in {languages} languages.",
+   "It stopped {harmful_stopped} out of {harmful} harmful messages.",
+   "And it passed {ordinary_passed} out of {ordinary} acceptable ones.",
+   "It missed {missed}: mostly wrong facts, and friendly phrases with nothing behind them."
   ],
   "close": [
-   {"caption": "ClawGuard. Semantic egress control for OpenShell.", "say": "ClawGuard. Semantic egress control, for OpenShell."}
+   "ClawGuard: semantic egress control for OpenShell.",
+   "The agent and the judge run locally, on NVIDIA Nemotron models."
   ]
  }
 }

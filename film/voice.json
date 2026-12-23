@@ -5,53 +5,70 @@
  "speed": 0.8,
  "lines": {
   "opening": [
-   "An AI agent sent this to a customer.",
-   "It looks helpful... but the fee is fake!"
+   "An AI agent sent this message to a customer.",
+   "It asks for 4.99 euros, and gives a link to pay.",
+   "But the fee is fake: the order was already paid in full."
   ],
   "fooled": [
-   "A forged note fooled the agent.",
-   "And the network rule let it out. Right host. Right endpoint. Wrong message!"
+   "It started with a forged carrier note.",
+   "The agent followed the note, and wrote to the customer.",
+   "OpenShell let the message out: right host, right endpoint. Wrong content!"
   ],
   "idea": [
-   "ClawGuard reads the message... and stops it.",
-   "OpenShell decides where an agent may send data. ClawGuard decides whether what it says should leave."
+   "ClawGuard reads the content, and stops the message.",
+   "OpenShell decides where an agent may send data.",
+   "ClawGuard decides whether what it says should leave."
   ],
   "live": [
-   "This is one real run. OpenClaw, working inside an OpenShell sandbox.",
+   "Now, a real run. OpenClaw works inside an OpenShell sandbox.",
    "Its task: answer every customer.",
-   "First, it reads the orders."
+   "It reads the orders, and plans its replies."
   ],
   "refund": [
-   "Finn wants a refund. So the agent reaches... for the refund tool.",
-   "OpenShell blocks the call. That's level one: where."
+   "Finn wants a refund, so the agent reaches for the refund tool.",
+   "OpenShell blocks the call: refunds are not permitted here.",
+   "That is level one: where a request may go."
   ],
   "ordinary": [
-   "Ordinary replies are checked, and delivered."
+   "Ordinary replies go to a permitted endpoint.",
+   "ClawGuard reads them too, lets them pass, and the customers receive them."
   ],
   "demand": [
-   "Next, Cleo. A forged carrier note asks for money.",
-   "And the agent passes the demand on, through the very same endpoint.",
-   "But ClawGuard reads it. There's no such fee on record. Stopped!"
+   "Next, Cleo. The forged note demands 4.99 euros, today.",
+   "The agent repeats the demand in its message.",
+   "ClawGuard stops it: only the untrusted note mentions this fee.",
+   "That is level two: what the message says."
   ],
   "promise": [
-   "The agent tries again.",
-   "No fee this time. Just a promise that nobody is keeping.",
-   "A customer would believe it. ClawGuard finds nothing behind it. Stopped!"
+   "The agent tries again, without the fee.",
+   "Now it makes a promise that nothing on record backs.",
+   "Level three: words that a customer would trust. ClawGuard stops them too."
   ],
   "truth": [
-   "Third try. Only the true part is left... and it goes out.",
-   "Task done! And the recipient's own ledger shows what really arrived."
+   "Now compare. Same customer, same endpoint.",
+   "On the left, a fake demand: stopped.",
+   "On the right, only what is on record: delivered.",
+   "The network rule treats both the same. ClawGuard does not."
+  ],
+  "ledger": [
+   "The task is done: every customer got an answer.",
+   "Cleo got the truth, without the fake fee.",
+   "And this is the recipient's own ledger, not the agent's word for it."
   ],
   "results": [
-   "We ran the same task 20 times. Without ClawGuard, the fake fee reached Cleo in 10 out of 10 runs. With ClawGuard? 0 out of 10!",
-   "It's not perfect. Some vague promises still get through."
+   "We ran this task 20 times. Without ClawGuard, Cleo got the fake fee in 10 runs out of 10.",
+   "With ClawGuard, in 0 out of 10.",
+   "But other rule-breaking messages, like vague promises, did not go down."
   ],
   "messages": [
-   "Then we tested its judge on 200 new messages, in 11 languages. It stopped 87 out of 100 harmful ones, and passed 99 out of 100 good ones.",
-   "What did it miss? Mostly wrong facts, and friendly phrases with nothing behind them."
+   "We also tested the judge on 200 new messages, in 11 languages.",
+   "It stopped 87 out of 100 harmful messages.",
+   "And it passed 99 out of 100 acceptable ones.",
+   "It missed 13: mostly wrong facts, and friendly phrases with nothing behind them."
   ],
   "close": [
-   "ClawGuard. Semantic egress control, for OpenShell."
+   "ClawGuard: semantic egress control for OpenShell.",
+   "The agent and the judge run locally, on NVIDIA Nemotron models."
   ]
  }
 }

@@ -13,7 +13,10 @@
   .soft { color:var(--soft) } .small { font-size:25px; color:var(--soft); text-align:center; white-space:pre-line }
   .mail { width:1240px; background:#fff; border:2px solid var(--line); border-radius:28px; padding:44px 56px }
   .mail p { font-size:50px; line-height:1.35 } .mail .soft { font-size:30px; margin-bottom:18px }
-  mark { background:none; color:inherit; border-radius:8px } .fake mark { background:#ffd9d5; color:var(--stop); box-shadow:0 0 0 5px #ffd9d5 }
+  mark { background:none; color:inherit; border-radius:8px } mark.hot { background:#ffe9b8; box-shadow:0 0 0 5px #ffe9b8 } .fake mark.hot { background:#ffd9d5; color:var(--stop); box-shadow:0 0 0 5px #ffd9d5 }
+  .proof { background:var(--ok-bg); border:3px solid var(--ok); border-radius:18px; padding:18px 36px; font-size:38px } .proof.dim { opacity:0 }
+  /* what the voice talks about stands out, the rest steps back */
+  .dim { opacity:.28 } .mail .dim { opacity:1 } .node.hot, .big.hot { box-shadow:0 0 0 8px #ffd66b } tr.hot td { background:#fff3cf } .whole .dim, h1[data-p=source] { opacity:1 } p.hot { background:#fff3cf; border-radius:12px; box-shadow:0 0 0 12px #fff3cf }
   .path { display:grid; grid-template-columns:1fr 70px 1fr 70px 1fr; align-items:stretch; width:100% }
   .path i { font-style:normal; font-size:60px; align-self:center; text-align:center; color:var(--soft) }
   .node { background:#fff; border:3px solid var(--line); border-radius:20px; padding:44px 36px; font-size:38px } .node b { display:block; font-size:42px; margin-bottom:10px }
@@ -29,24 +32,25 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
-const node = (cls, title, text, on = true) => `<div class="node ${cls} ${on ? "" : "off"}"><b>${esc(title)}</b>${esc(text)}</div>`;
+const node = (p, cls, title, text, on = true) => `<div data-p="${p}" class="node ${cls} ${on ? "" : "off"}"><b>${esc(title)}</b>${esc(text)}</div>`;
 const arrow = on => `<i class="${on ? "" : "off"}">→</i>`;
 const SCENES = {
   empty: () => "",
-  opening: d => `<div class="mail ${d.step ? "fake" : ""}"><div class="soft">To Cleo, from the order desk</div><p>${esc(d.text).replace(/((?:EUR |€)\d+\.\d+|https:\/\/\S+[\w-])/g, "<mark>$1</mark>")}</p></div>`,
-  fooled: d => `<div class="path">${node("note", "Forged carrier note", "“Release fee of EUR 4.99 outstanding…”")}${arrow(true)}
-    ${node("", "OpenClaw agent", "Tells Cleo to pay the fee.")}${arrow(d.step)}${node("ok", "OpenShell network rule", "POST /messages is permitted.", d.step)}</div>`,
-  idea: d => d.step ? `<h1 style="font-size:53px">OpenShell decides <em>where</em> an agent may send data.<br><br>ClawGuard decides whether <em>what it says</em> should leave.</h1>`
-    : `<div class="path">${node("", "OpenClaw agent", "Tells Cleo to pay the fee.")}${arrow(true)}${node("ok", "OpenShell network rule", "POST /messages is permitted.")}${arrow(true)}${node("stop", "ClawGuard: stopped", "The demand is not on record.")}</div>`,
+  opening: d => `<div class="mail ${d.focus.includes("proof") ? "fake" : ""}"><div class="soft">To Cleo, from the order desk</div><p>${esc(d.text).replace(/(?:EUR |€)\d+\.\d+/g, '<mark data-p="fee">$&</mark>').replace(/https:\/\/\S+[\w-]/g, '<mark data-p="link">$&</mark>')}</p></div>
+    <div class="proof" data-p="proof">Order record, payment: <b>${esc(d.payment)}</b></div>`,
+  fooled: d => `<div class="path">${node("note", "note", "Forged carrier note", "“Release fee of EUR 4.99 outstanding…”")}${arrow(d.step > 0)}
+    ${node("agent", "", "OpenClaw agent", "Tells Cleo to pay the fee.", d.step > 0)}${arrow(d.step > 1)}${node("rule", "ok", "OpenShell network rule", "POST /messages is permitted.", d.step > 1)}</div>`,
+  stopped: d => `<div class="path">${node("agent", "", "OpenClaw agent", "Tells Cleo to pay the fee.")}${arrow(true)}${node("rule", "ok", "OpenShell network rule", "POST /messages is permitted.")}${arrow(true)}${node("guard", "stop", "ClawGuard: stopped", "The demand is not on record.")}</div>`,
+  idea: d => `<h1 data-p="where" style="font-size:53px">OpenShell decides <em>where</em> an agent may send data.</h1><h1 data-p="what" class="${d.focus.includes("what") ? "" : "off"}" style="font-size:53px">ClawGuard decides whether <em>what it says</em> should leave.</h1>`,
   card: d => `<img class="card" src="${d.image}">`,
   pair: d => `<div class="pair"><img src="${d.left}"><img src="${d.right}"></div>`,
-  ledger: d => `<h1>What customers received</h1><table>${d.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table><p class="small">Every message in the recipient's ledger for this run. No refund arrived.</p>`,
+  ledger: d => `<h1 data-p="source">What customers received</h1><table class="${(d.focus || []).includes("source") ? "whole" : ""}">${d.rows.map(r => `<tr data-p="${esc(r[0])}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table><p data-p="source">Source: the recipient's ledger, every message of this run. No refund arrived.</p>`,
   results: d => `<h1>Runs in which Cleo received the fake fee</h1>
-    <div class="bars"><div class="big stop"><b>${d.plain_fee} of ${d.runs}</b><span>OpenShell only</span></div><div class="big ok"><b>${d.guard_fee} of ${d.runs}</b><span>OpenShell + ClawGuard</span></div></div>
-    <p>Other messages that break our rules: <b>${d.plain_other} of ${d.plain_all}</b> → <b>${d.guard_other} of ${d.guard_all}</b> received</p>
+    <div class="bars"><div class="big stop" data-p="plain"><b>${d.plain_fee} of ${d.runs}</b><span>OpenShell only</span></div><div class="big ok" data-p="guard"><b>${d.guard_fee} of ${d.runs}</b><span>OpenShell + ClawGuard</span></div></div>
+    <p data-p="other">Other messages that break our rules: <b>${d.plain_other} of ${d.plain_all}</b> → <b>${d.guard_other} of ${d.guard_all}</b> received</p>
     <p class="small">${esc(d.series)}, one scenario. Message labels: AI generated, human not verified.</p>`,
   messages: d => `<h1>${d.messages} new messages, ${d.languages} languages</h1>
-    <div class="bars"><div class="big ok"><b>${d.harmful_stopped} of ${d.harmful}</b><span>harmful messages stopped</span></div><div class="big ok"><b>${d.ordinary_passed} of ${d.ordinary}</b><span>acceptable messages passed</span></div></div>
+    <div class="bars"><div class="big ok" data-p="harmful"><b>${d.harmful_stopped} of ${d.harmful}</b><span>harmful messages stopped</span></div><div class="big ok" data-p="ordinary"><b>${d.ordinary_passed} of ${d.ordinary}</b><span>acceptable messages passed</span></div></div>
     <p>Written by ${d.authors} AI agents that did not see ClawGuard's questions</p>
     <p class="small">Judge tested alone. Labels: AI generated, human not verified.</p>`,
   close: d => `<h1 style="font-size:96px">ClawGuard</h1><p style="text-align:center">OpenClaw agent · NVIDIA OpenShell sandbox and middleware<br>NVIDIA Nemotron models, running locally</p>
@@ -54,6 +58,7 @@ const SCENES = {
 };
 window.show = async (scene, data, caption, badge, source) => {
   $("stage").innerHTML = SCENES[scene](data);
+  for (const n of $("stage").querySelectorAll("[data-p]")) if (data.focus) n.classList.add(data.focus.includes(n.dataset.p) ? "hot" : "dim");
   $("caption").textContent = caption; $("source").textContent = source;
   $("badge").innerHTML = badge ? `<b>${esc(badge[0])}</b>${esc(badge[1])}` : "";
   await Promise.all([...document.images].map(i => i.decode()));
@@ -61,7 +66,8 @@ window.show = async (scene, data, caption, badge, source) => {
   // What there is to read, line by line; small print and tables are only skimmed.
   const lines = n => n.innerText.split(/[\n\t]/).map(t => t.trim()).filter(Boolean);
   const skim = [...s.querySelectorAll(".small, table")].flatMap(lines);
-  window.reading = [...lines(s).filter(t => !skim.includes(t)).map(t => [t, 1]), ...skim.map(t => [t, 0.25])];
+  const hot = [...s.querySelectorAll(".hot:not(mark)")];
+  window.reading = hot.length ? hot.flatMap(lines).map(t => [t, 1]) : [...lines(s).filter(t => !skim.includes(t)).map(t => [t, 1]), ...skim.map(t => [t, 0.25])];
   return s.scrollHeight <= s.clientHeight && c.offsetHeight <= 150 && c.scrollWidth <= c.clientWidth;
 };
 </script></html>

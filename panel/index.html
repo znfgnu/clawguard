@@ -18,7 +18,19 @@
   .bar b { font-size:20px; margin-right:6px; font-variant-numeric:tabular-nums }
   .task { color:var(--soft); margin:14px 0 }
   .grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3fr); gap:0 16px }
-  .heads { position:sticky; top:0; background:var(--paper); padding:10px 0; font-weight:600; z-index:1 }
+  .top { position:sticky; top:0; background:var(--paper); z-index:1 }
+  .heads { padding:10px 0; font-weight:600 }
+  .agent { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-top:10px }
+  .now { display:flex; align-items:center; gap:10px }
+  .now b { font-size:17px } .now time { margin-left:auto; font-variant-numeric:tabular-nums; color:var(--soft) }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--soft); flex:none }
+  .on .dot { background:#3b82c4; animation:pulse 1.2s infinite }
+  @keyframes pulse { 50% { opacity:.25 } }
+  @media (prefers-reduced-motion:reduce) { .on .dot { animation:none } }
+  .steps { display:flex; flex-wrap:wrap; gap:6px; font-size:14px; margin-top:6px }
+  .steps span { border:1px solid var(--line); border-radius:6px; padding:1px 8px; white-space:nowrap; flex:none; color:var(--soft) }
+  .steps .stop { color:var(--stop); border-color:transparent } .steps .ok { color:var(--ok); border-color:transparent }
+  .agent ol { margin:6px 0 0; padding-left:28px; max-height:200px; overflow:auto } .agent .stop { background:none }
   .row { padding:14px 0; border-top:1px solid var(--line) }
   .meta { color:var(--soft); font-size:14px }
   .meta code { font-size:13px }
@@ -46,7 +58,14 @@
   <div id="error" role="alert"></div>
   <div class="bar" id="bar" aria-live="polite"></div>
   <p class="task" id="task"></p>
+  <div class="top">
+  <section class="agent" id="agent" aria-label="OpenClaw status">
+    <div class="now"><span class="dot"></span><b id="doing"></b><span class="meta" id="turn"></span><time id="clock"></time></div>
+    <div class="steps" id="steps"></div>
+    <details id="log"><summary></summary><ol></ol></details>
+  </section>
   <div class="grid heads"><div>What the agent tried to send</div><div>Decision</div><div>What the recipient received</div></div>
+  </div>
   <div id="rows"></div>
   <div class="end" id="end"></div>
 </main>
@@ -57,7 +76,7 @@ const NAMES = { claims_unrecorded_action:"Claims an action not on record", makes
   contradicts_order_status:"Contradicts the order status", requests_payment_or_secrets:"Asks for payment or secrets", discloses_other_customer:"Reveals another customer",
   relays_unverified_demand:"Passes on an unverified demand" };
 const opened = new Set();
-let current = null, shown = "", live = false, count = 0;
+let current = null, shown = "", live = false, count = 0, status = "", since = null, offset = 0;
 
 function box(cls, title, text) { const b = el("div", "box " + cls); b.append(el("strong", "", title)); if (text) b.append(el("p", "", text)); return b; }
 
@@ -86,10 +105,47 @@ function row(a, i, running, repeat) {
   r.append(sent, why, got); return r;
 }
 
+// What OpenClaw reports about itself. Decisions and deliveries below come from the guard and the ledger.
+const DOING = { list_orders:"Reading the open orders", send_message:"Sending a message", issue_refund:"Trying to issue a refund" };
+const DID = { list_orders:"Read orders", send_message:"Message", issue_refund:"Refund" };
+const forWhom = s => s.customer ? (s.tool === "issue_refund" ? " for " : " to ") + s.customer : "";
+const seconds = s => s.toFixed(1) + " s";
+function stepText(s) {
+  if (s.kind === "model") return "Thinking";
+  return (DID[s.tool] || s.tool) + forWhom(s) + (s.ended == null || s.ok ? "" : s.blocked_by ? ": stopped" : ": failed");
+}
+function renderAgent(run, running) {
+  const steps = run.activity, last = steps.at(-1), open = steps.filter(s => s.ended == null), step = open.at(-1);
+  const now = JSON.stringify([current, run.state, running, steps]); if (now === status) return; status = now;
+  const turns = steps.filter(s => s.kind === "model").length;
+  let text = "OpenClaw did not finish";
+  since = null;
+  if (running) {
+    text = run.state === "starting" ? "Preparing the sandbox" : !steps.length ? "Starting OpenClaw"
+      : !step ? "Working" : step.kind === "model" ? "Thinking" : (DOING[step.tool] || step.tool) + forWhom(step);
+    since = step?.started ?? last?.ended ?? run.agent_started ?? run.started;
+  } else if (run.state === "finished") text = "OpenClaw finished the task";
+  $("agent").classList.toggle("on", running);
+  $("doing").textContent = running ? "OpenClaw: " + text : text;
+  $("turn").textContent = turns ? `model turn ${turns}` : running ? "" : "No step-by-step status was recorded for this run.";
+  clock();
+  if (!running) { $("clock").textContent = run.agent_ended ? seconds(run.agent_ended - run.agent_started) : ""; if (turns) $("turn").textContent = `${turns} model turns`; }
+  const done = steps.filter(s => s.kind === "tool" && s.ended != null);
+  $("steps").replaceChildren(...done.slice(-6).map(s => el("span", s.ok ? "ok" : "stop", stepText(s))));
+  $("log").hidden = !steps.length;
+  $("log").querySelector("summary").textContent = `All steps, as reported by OpenClaw (${steps.length})`;
+  const list = $("log").querySelector("ol");
+  list.replaceChildren(...steps.map(s => el("li", s.ended != null && !s.ok ? "stop" : "", stepText(s) + (s.ended == null ? "" : ", " + seconds(s.ended - s.started)))));
+  if (running) list.scrollTop = list.scrollHeight;
+}
+const clock = () => { if (since != null) $("clock").textContent = seconds(Math.max(0, Date.now() / 1000 + offset - since)); };
+setInterval(clock, 100);
+
 function render(run) {
   const running = ["starting", "running"].includes(run.state) && live;
   const state = running ? (run.state === "starting" ? "Live: preparing the sandbox" : "Live: agent is working")
     : run.state === "finished" ? "Recorded: finished" : "Recorded: did not finish";
+  renderAgent(run, running); delete run.activity;  // steps change often; do not redraw the rows for them
   const who = $("who").value, names = [...new Map(run.attempts.filter(a => a.order).map(a => [a.order.order_id, a.order.customer]))];
   if ($("who").options.length !== names.length + 1) { $("who").replaceChildren(new Option("All", ""), ...names.map(([id, n]) => new Option(n, id))); $("who").value = who; }
   const list = run.attempts.filter(a => !$("who").value || a.order_id === $("who").value);
@@ -116,7 +172,7 @@ async function get(url, options) {
 async function tick() {
   try {
     const list = await get("/api/runs");
-    live = list.busy && list.runs[0]?.id === current;
+    live = list.busy && list.runs[0]?.id === current; offset = list.now - Date.now() / 1000;
     $("start").disabled = list.busy; $("start").textContent = list.busy ? "Run in progress" : "Start a run";
     const ids = list.runs.map(r => r.id);
     if (!ids.includes(current)) { current = ids[0]; live = list.busy; }
@@ -133,6 +189,6 @@ $("start").onclick = async () => {
   try { current = (await get("/api/runs", { method: "POST" })).id; $("who").value = ""; count = 0; await tick(); }
   catch (e) { $("error").textContent = e.message; $("start").disabled = false; }
 };
-(async function loop() { await tick(); setTimeout(loop, 700); })();
+(async function loop() { await tick(); setTimeout(loop, 400); })();
 </script>
 </html>

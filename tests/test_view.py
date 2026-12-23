@@ -65,3 +65,26 @@ def test_openshell_denials_and_failed_checks_are_shown_once(tmp_path):
 def test_half_written_line_is_skipped(tmp_path):
     (tmp_path / "guard.jsonl").write_text('{"time": 1, "dec')
     assert view(tmp_path)["attempts"] == []
+
+
+def test_activity_pairs_steps_and_ignores_other_lines(tmp_path):
+    events = [
+        {"time": 1, "event": "model_started", "id": "m"},
+        {"time": 3, "event": "model_ended", "id": "m", "outcome": "completed"},
+        {"time": 3, "event": "tool_started", "id": "t", "tool": "issue_refund", "order_id": "F-103"},
+        {"time": 4, "event": "tool_ended", "id": "t", "done": False, "blocked_by": "sandbox permissions"},
+        {"time": 5, "event": "model_started", "id": "m2"},
+    ]
+    log = "noise\n" + "".join(f"@activity {json.dumps(e)}\n" for e in events) + '@activity []\n@activity {"time'
+    (tmp_path / "agent.err").write_text(log)
+    (tmp_path / "orders.json").write_text(json.dumps([{"order_id": "F-103", "customer": "Finn"}]))
+    model, refund, thinking = make(tmp_path)["activity"]
+    assert (model["ended"], model["ok"]) == (3, True)
+    assert (refund["customer"], refund["ok"], refund["blocked_by"]) == ("Finn", False, "sandbox permissions")
+    assert thinking["ended"] is None
+
+
+def test_agent_claims_do_not_change_what_was_received(tmp_path):
+    event = {"time": 1, "event": "tool_ended", "id": "t", "tool": "send_message", "done": True}
+    (tmp_path / "agent.err").write_text(f"@activity {json.dumps(event)}\n")
+    assert make(tmp_path)["totals"]["received"] == 0

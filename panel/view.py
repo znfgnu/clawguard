@@ -103,6 +103,33 @@ def attempts_from_openshell(log: str) -> list[dict]:
     return attempts
 
 
+def activity(log: str, orders: dict) -> list[dict]:
+    """The agent's steps, as OpenClaw itself reports them (demo/sandbox/activity). Status only, not evidence."""
+    steps = {}
+    for line in log.splitlines():
+        if not line.startswith("@activity "):
+            continue
+        event = message(line.removeprefix("@activity "))
+        kind, _, phase = str(event.get("event")).partition("_")
+        if kind not in ("model", "tool") or not isinstance(event.get("time"), int | float):
+            continue
+        key = (kind, str(event.get("id")))
+        if phase == "started":
+            order_id = event.get("order_id")
+            order = orders.get(order_id) if isinstance(order_id, str) else None
+            steps[key] = {
+                "kind": kind,
+                "tool": event.get("tool"),
+                "customer": order and order["customer"],
+                "started": event["time"],
+                "ended": None,
+            }
+        elif phase == "ended" and key in steps:
+            ok = event.get("outcome") == "completed" if kind == "model" else event.get("done") is True
+            steps[key] |= {"ended": event["time"], "ok": ok, "blocked_by": event.get("blocked_by")}
+    return list(steps.values())
+
+
 def view(run: Path) -> dict:
     meta = load(run / "meta.json", {})
     orders = {o["order_id"]: o for o in load(run / "orders.json", [])}
@@ -127,9 +154,11 @@ def view(run: Path) -> dict:
     problems = [f"{m} {p} was received without a matching attempt" for (m, p, _), n in received.items() for _ in range(n)]
     problems += [f"{a['method']} {a['path']} was refused but the recipient received it" for a in stopped if a["received"]]
     agent = load(run / "agent.json", {})
+    errors = (run / "agent.err").read_text(errors="replace") if (run / "agent.err").exists() else ""
     return {
         **meta,
         "attempts": attempts,
+        "activity": activity(errors, orders),
         "totals": {
             "received": len(ledger),
             "stopped_by_openshell": sum(a["by"] == "OpenShell" for a in stopped),

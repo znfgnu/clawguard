@@ -45,6 +45,8 @@ One run (`demo/run.py`) starts everything except the models, then removes it. Al
 3. `demo/desk.py` is the recipient. It writes `ledger.jsonl` and knows nothing about the guard.
 4. `panel/view.py` joins the guard log, the OCSF log and the ledger. "Received" always comes from the ledger. Records of a run are in `.cache/runs/<id>/`.
 
+The live OpenClaw status in the panel comes from `demo/sandbox/activity/`, an OpenClaw plugin that only observes: it writes `@activity` lines to stderr, `demo/run.py` saves them to `agent.err` as they arrive, and `panel/view.py` pairs them into steps. It is the agent's own report, so it never counts as evidence.
+
 Refusals are explained at two levels: the agent gets what did not happen, why and what to do next (`demo/sandbox/plugin/index.js`); scores and questions are shown only to the operator in the panel.
 
 Middleware selects hosts, not ports, so model traffic also reaches the guard and is let through by `skip_ports`.

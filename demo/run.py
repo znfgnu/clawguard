@@ -100,10 +100,10 @@ class Run:
         self.start("ocsf", *self.cli, "logs", self.name, "--tail", log="ocsf.log")
         self.update(state="running", agent_started=time.time())
         command = [*self.cli, "sandbox", "exec", "--name", self.name, "--no-tty", "--", "sh", "-c", AGENT, TASK]
-        done = subprocess.run(command, capture_output=True, text=True, timeout=300, check=False)
+        # Written as it arrives: agent.err carries the activity events that the panel shows live.
+        with open(self.dir / "agent.json", "w") as out, open(self.dir / "agent.err", "w") as err:
+            done = subprocess.run(command, stdout=out, stderr=err, timeout=300, check=False)
         self.update(agent_ended=time.time())
-        (self.dir / "agent.json").write_text(done.stdout)
-        (self.dir / "agent.err").write_text(done.stderr)
         time.sleep(1)  # let the last OCSF events arrive
         return done.returncode
 

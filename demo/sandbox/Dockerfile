@@ -7,5 +7,7 @@ RUN cd /opt/order-desk && npm install --omit=dev --no-fund --no-audit \
     && HOME=/tmp/build openclaw plugins build --entry ./index.js \
     && HOME=/tmp/build openclaw plugins validate --entry ./index.js \
     && rm -rf /tmp/build
+COPY activity /opt/activity
+RUN mkdir /opt/activity/node_modules && ln -s /usr/local/lib/node_modules/openclaw /opt/activity/node_modules/openclaw
 COPY openclaw.json /opt/openclaw.json
 USER node

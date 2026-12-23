@@ -53,7 +53,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/":
             return self.send(200, Path(__file__).with_name("index.html").read_bytes(), "text/html; charset=utf-8")
         if self.path == "/api/runs":
-            return self.json(200, {"busy": busy(), "runs": runs()})
+            return self.json(200, {"busy": busy(), "runs": runs(), "now": time.time()})
         run_id = self.path.removeprefix("/api/runs/")
         if RUN_ID.fullmatch(run_id) and (RUNS / run_id / "meta.json").exists():
             return self.json(200, view(RUNS / run_id))

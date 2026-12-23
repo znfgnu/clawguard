@@ -69,6 +69,13 @@ class Guard(rpc.SupervisorMiddlewareServicer, rpc.HttpHooksServicer):
             "path": target.path,
         }
         headers = {h.name: h.value for h in head.request.headers}
+        # Middleware selects hosts, not ports, so model traffic to the same host arrives here too.
+        if target.port in list(head.config["skip_ports"] if "skip_ports" in head.config else []):
+            log(**seen, decision="skip", why=f"port {target.port}")
+            yield pb.HttpRequestHookResult(
+                preflight_result=pb.HttpPreflightResult(continue_without_body=pb.HttpContinue())
+            )
+            return
         if target.method == "GET":
             log(**seen, decision="allow", why="no body to judge")
             yield pb.HttpRequestHookResult(

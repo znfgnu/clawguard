@@ -1,0 +1,8 @@
+{
+  "name": "clawguard-dispatch-probe",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "dependencies": { "typebox": "1.4.3" },
+  "openclaw": { "extensions": ["./index.js"] }
+}

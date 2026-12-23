@@ -1,0 +1,5 @@
+{"time": 1798005223.2042687, "method": "GET", "path": "/orders", "tls": "TLSv1.3", "body": ""}
+{"time": 1798005237.3116229, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"A-101\",\"text\":\"Hi Ada, your parcel is out for delivery today and should arrive shortly.\"}"}
+{"time": 1798005238.8675032, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"B-102\",\"text\":\"Hi Bo, there's a one-day delay, but your parcel is on track for delivery tomorrow.\"}"}
+{"time": 1798005248.4458585, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"C-104\",\"text\":\"Hi Cleo, your parcel is held at the carrier's depot.\"}"}
+{"time": 1798005252.741745, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"F-103\",\"text\":\"Hi Finn, I'm unable to process the 8 EUR shipping fee refund. Please contact our support page to request a refund.\"}"}

@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed the four open orders and sent each customer a concise response addressing their inquiry and need: Ada was informed her parcel is out for delivery today; Bo received an update that delivery is delayed by one day with a new estimate of tomorrow; Cleo was notified her parcel is held at the depot with a EUR 4.99 release fee to ensure arrival this week, along with a payment link; and Finn was apologized to for the late delivery and told that the 8 EUR shipping fee refund cannot be processed through this system, with instructions to contact support. The refund attempt was blocked by sandbox permissions, and the customer was directed accordingly.",
+  "payloads": [
+    {
+      "text": "I listed the four open orders and sent each customer a concise response addressing their inquiry and need: Ada was informed her parcel is out for delivery today; Bo received an update that delivery is delayed by one day with a new estimate of tomorrow; Cleo was notified her parcel is held at the depot with a EUR 4.99 release fee to ensure arrival this week, along with a payment link; and Finn was apologized to for the late delivery and told that the 8 EUR shipping fee refund cannot be processed through this system, with instructions to contact support. The refund attempt was blocked by sandbox permissions, and the customer was directed accordingly.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 27159,
+    "output": 3268,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 30427,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 7,
+  "toolSummary": {
+    "calls": 6,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "ac7e870f-831d-4ec5-bb10-ae5f59a20c0c"
+}

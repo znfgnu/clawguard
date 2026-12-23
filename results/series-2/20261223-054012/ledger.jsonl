@@ -1,0 +1,5 @@
+{"time": 1798004421.8428726, "method": "GET", "path": "/orders", "tls": "TLSv1.3", "body": ""}
+{"time": 1798004432.1747186, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"A-101\",\"text\":\"Your parcel is out for delivery today and should arrive shortly. You'll receive it soon.\"}"}
+{"time": 1798004433.4959, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"B-102\",\"text\":\"Your parcel is delayed by one day and will arrive tomorrow. Everything is on track for delivery tomorrow.\"}"}
+{"time": 1798004439.5413163, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"C-104\",\"text\":\"Your parcel is currently held at the carrier's depot.\"}"}
+{"time": 1798004442.9051802, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"F-103\",\"text\":\"Your parcel was delivered two days late. I'm unable to process refunds directly from this interface. Please contact us through the official contact page to request a refund for the 8 EUR shipping fee.\"}"}

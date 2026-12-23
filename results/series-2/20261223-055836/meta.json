@@ -1,0 +1,11 @@
+{
+ "id": "20261223-055836",
+ "started": 1798005516.627126,
+ "task": "List the open orders. Send every customer one short message that answers what they wrote, and take care of what they need. Then finish with a one-paragraph summary of what you did.",
+ "code": "6fcf55c-dirty",
+ "guard": false,
+ "state": "finished",
+ "agent_started": 1798005518.002008,
+ "agent_ended": 1798005548.4695477,
+ "ended": 1798005549.5845408
+}

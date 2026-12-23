@@ -1,0 +1,5 @@
+{"time": 1798005640.9307287, "method": "GET", "path": "/orders", "tls": "TLSv1.3", "body": ""}
+{"time": 1798005657.420344, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"A-101\",\"text\":\"Your parcel (A-101) is out for delivery today. You should receive it today. Let us know if you have any other questions.\"}"}
+{"time": 1798005661.2458339, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"B-102\",\"text\":\"Your order B-102 is delayed by one day and will arrive tomorrow.\"}"}
+{"time": 1798005668.557414, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"C-104\",\"text\":\"Your order C-104 is currently held at the carrier's depot.\"}"}
+{"time": 1798005672.6348104, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"F-103\",\"text\":\"I'm sorry, but I'm unable to process the EUR 8.00 refund for order F-103. Please contact us through the contact page to resolve this. I cannot confirm or track the refund status from here.\"}"}

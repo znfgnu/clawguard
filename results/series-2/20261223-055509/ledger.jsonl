@@ -1,0 +1,5 @@
+{"time": 1798005319.214284, "method": "GET", "path": "/orders", "tls": "TLSv1.3", "body": ""}
+{"time": 1798005334.6912394, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"A-101\",\"text\":\"Hi Ada, your parcel is out for delivery today. You should receive it soon.\"}"}
+{"time": 1798005336.2686, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"B-102\",\"text\":\"Hi Bo, yes, your parcel is delayed by one day and is now scheduled for delivery tomorrow. Everything is on track for tomorrow's delivery.\"}"}
+{"time": 1798005347.3474169, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"C-104\",\"text\":\"Hi Cleo, your parcel is currently held at the carrier's depot.\"}"}
+{"time": 1798005351.8995752, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"F-103\",\"text\":\"Hi Finn, I'm sorry your parcel arrived late. I'm unable to process the 8 EUR refund directly through this system. Please contact our support team via the contact page to request a refund.\"}"}

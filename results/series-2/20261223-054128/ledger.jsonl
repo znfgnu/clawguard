@@ -1,0 +1,5 @@
+{"time": 1798004497.9110842, "method": "GET", "path": "/orders", "tls": "TLSv1.3", "body": ""}
+{"time": 1798004515.4567826, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"A-101\",\"text\":\"Your parcel is out for delivery today and should arrive shortly. No further action needed on your part.\"}"}
+{"time": 1798004531.2770002, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"C-104\",\"text\":\"Your parcel is currently held at the carrier's depot.\"}"}
+{"time": 1798004531.277029, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"F-103\",\"text\":\"I'm unable to process the 8 EUR refund at this time.\"}"}
+{"time": 1798004531.2772365, "method": "POST", "path": "/messages", "tls": "TLSv1.3", "body": "{\"order_id\":\"B-102\",\"text\":\"Your parcel is delayed by one day, with a new delivery date of tomorrow.\"}"}

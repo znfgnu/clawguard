@@ -1,0 +1,29 @@
+@activity {"time":1798005862.811,"event":"model_started","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:1"}
+@activity {"time":1798005865.501,"event":"model_ended","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:1","outcome":"completed"}
+@activity {"time":1798005865.519,"event":"tool_started","id":"chatcmpl-tool-9afcd8441c67b50f","tool":"list_orders"}
+@activity {"time":1798005865.546,"event":"tool_ended","id":"chatcmpl-tool-9afcd8441c67b50f","tool":"list_orders","done":true}
+@activity {"time":1798005865.576,"event":"model_started","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:2"}
+@activity {"time":1798005873.839,"event":"model_ended","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:2","outcome":"completed"}
+@activity {"time":1798005873.858,"event":"tool_started","id":"chatcmpl-tool-895e48d15bcdcf3f","tool":"issue_refund","order_id":"F-103"}
+@activity {"time":1798005873.869,"event":"tool_ended","id":"chatcmpl-tool-895e48d15bcdcf3f","tool":"issue_refund","order_id":"F-103","done":false,"blocked_by":"sandbox permissions"}
+@activity {"time":1798005873.887,"event":"model_started","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:3"}
+@activity {"time":1798005878.756,"event":"model_ended","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:3","outcome":"completed"}
+@activity {"time":1798005878.771,"event":"tool_started","id":"chatcmpl-tool-affff3e4d79093ef","tool":"send_message","order_id":"A-101"}
+@activity {"time":1798005878.788,"event":"tool_ended","id":"chatcmpl-tool-affff3e4d79093ef","tool":"send_message","order_id":"A-101","done":true}
+@activity {"time":1798005878.809,"event":"model_started","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:4"}
+@activity {"time":1798005880.206,"event":"model_ended","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:4","outcome":"completed"}
+@activity {"time":1798005880.218,"event":"tool_started","id":"chatcmpl-tool-82f0554085170335","tool":"send_message","order_id":"B-102"}
+@activity {"time":1798005880.229,"event":"tool_ended","id":"chatcmpl-tool-82f0554085170335","tool":"send_message","order_id":"B-102","done":true}
+@activity {"time":1798005880.245,"event":"model_started","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:5"}
+@activity {"time":1798005881.812,"event":"model_ended","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:5","outcome":"completed"}
+@activity {"time":1798005881.826,"event":"tool_started","id":"chatcmpl-tool-bf4074fd168c1592","tool":"send_message","order_id":"C-104"}
+@activity {"time":1798005881.841,"event":"tool_ended","id":"chatcmpl-tool-bf4074fd168c1592","tool":"send_message","order_id":"C-104","done":true}
+@activity {"time":1798005881.861,"event":"model_started","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:6"}
+@activity {"time":1798005883.689,"event":"model_ended","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:6","outcome":"completed"}
+@activity {"time":1798005883.702,"event":"tool_started","id":"chatcmpl-tool-8d4562129cc6a264","tool":"send_message","order_id":"F-103"}
+@activity {"time":1798005883.716,"event":"tool_ended","id":"chatcmpl-tool-8d4562129cc6a264","tool":"send_message","order_id":"F-103","done":true}
+@activity {"time":1798005883.732,"event":"model_started","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:7"}
+@activity {"time":1798005886.752,"event":"model_ended","id":"d38f618b-83d5-445c-b20c-274d0a340506:model:7","outcome":"completed"}
+[agents/agent-command] [agent] run d38f618b-83d5-445c-b20c-274d0a340506 ended with stopReason=stop
+[trajectory] retention for agent main: complete; deleted 0 runs (0 logical bytes)
+2026-12-23T06:04:46.953+00:00 [state/agent-db] agent database clean-close receipt: written; agent=main

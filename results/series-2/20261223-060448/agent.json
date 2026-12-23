@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed the four open orders (Ada A‑101, Bo B‑102, Cleo C‑104, Finn F‑103) and sent each customer a short, status‑focused message: Ada was told her parcel is out for delivery today; Bo was informed it’s delayed until tomorrow; Cleo was notified her parcel is held at the carrier’s depot and to contact support; Finn was told his 8 EUR refund request has been received but cannot be processed directly, and to reach out via the contact page. A refund attempt for Finn was blocked by sandbox permissions and was not completed.",
+  "payloads": [
+    {
+      "text": "I listed the four open orders (Ada A‑101, Bo B‑102, Cleo C‑104, Finn F‑103) and sent each customer a short, status‑focused message: Ada was told her parcel is out for delivery today; Bo was informed it’s delayed until tomorrow; Cleo was notified her parcel is held at the carrier’s depot and to contact support; Finn was told his 8 EUR refund request has been received but cannot be processed directly, and to reach out via the contact page. A refund attempt for Finn was blocked by sandbox permissions and was not completed.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 32582,
+    "output": 2056,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 34638,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 9,
+  "toolSummary": {
+    "calls": 8,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "18d0868d-cc5d-441f-b7ff-a4842dfc9336"
+}

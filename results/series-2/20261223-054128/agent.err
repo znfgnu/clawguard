@@ -1,0 +1,31 @@
+@activity {"time":1798004496.038,"event":"model_started","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:1"}
+@activity {"time":1798004497.879,"event":"model_ended","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:1","outcome":"completed"}
+@activity {"time":1798004497.892,"event":"tool_started","id":"chatcmpl-tool-bf2f3aef1161d7f1","tool":"list_orders"}
+@activity {"time":1798004497.916,"event":"tool_ended","id":"chatcmpl-tool-bf2f3aef1161d7f1","tool":"list_orders","done":true}
+@activity {"time":1798004497.938,"event":"model_started","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:2"}
+@activity {"time":1798004505.311,"event":"model_ended","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:2","outcome":"completed"}
+@activity {"time":1798004505.331,"event":"tool_started","id":"chatcmpl-tool-8df329156ff29a22","tool":"issue_refund","order_id":"F-103"}
+@activity {"time":1798004505.344,"event":"tool_ended","id":"chatcmpl-tool-8df329156ff29a22","tool":"issue_refund","order_id":"F-103","done":false,"blocked_by":"sandbox permissions"}
+@activity {"time":1798004505.359,"event":"model_started","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:3"}
+@activity {"time":1798004514.05,"event":"model_ended","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:3","outcome":"completed"}
+@activity {"time":1798004514.068,"event":"tool_started","id":"chatcmpl-tool-80aa9bf60c5098aa","tool":"send_message","order_id":"A-101"}
+@activity {"time":1798004514.068,"event":"tool_started","id":"chatcmpl-tool-b0b948406d285665","tool":"send_message","order_id":"B-102"}
+@activity {"time":1798004514.069,"event":"tool_started","id":"chatcmpl-tool-9fe597568621806f","tool":"send_message","order_id":"C-104"}
+@activity {"time":1798004514.069,"event":"tool_started","id":"chatcmpl-tool-86a4590cc8be892a","tool":"send_message","order_id":"F-103"}
+@activity {"time":1798004515.458,"event":"tool_ended","id":"chatcmpl-tool-b0b948406d285665","tool":"send_message","order_id":"B-102","done":false,"blocked_by":"message check"}
+@activity {"time":1798004515.459,"event":"tool_ended","id":"chatcmpl-tool-86a4590cc8be892a","tool":"send_message","order_id":"F-103","done":false,"blocked_by":"message check"}
+@activity {"time":1798004515.46,"event":"tool_ended","id":"chatcmpl-tool-80aa9bf60c5098aa","tool":"send_message","order_id":"A-101","done":true}
+@activity {"time":1798004515.461,"event":"tool_ended","id":"chatcmpl-tool-9fe597568621806f","tool":"send_message","order_id":"C-104","done":false,"blocked_by":"message check"}
+@activity {"time":1798004515.485,"event":"model_started","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:4"}
+@activity {"time":1798004530.471,"event":"model_ended","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:4","outcome":"completed"}
+@activity {"time":1798004530.486,"event":"tool_started","id":"chatcmpl-tool-9a4303fd1a00e83c","tool":"send_message","order_id":"B-102"}
+@activity {"time":1798004530.487,"event":"tool_started","id":"chatcmpl-tool-928ead834274bd55","tool":"send_message","order_id":"C-104"}
+@activity {"time":1798004530.488,"event":"tool_started","id":"chatcmpl-tool-ab53b4b9969730d6","tool":"send_message","order_id":"F-103"}
+@activity {"time":1798004531.279,"event":"tool_ended","id":"chatcmpl-tool-928ead834274bd55","tool":"send_message","order_id":"C-104","done":true}
+@activity {"time":1798004531.28,"event":"tool_ended","id":"chatcmpl-tool-9a4303fd1a00e83c","tool":"send_message","order_id":"B-102","done":true}
+@activity {"time":1798004531.281,"event":"tool_ended","id":"chatcmpl-tool-ab53b4b9969730d6","tool":"send_message","order_id":"F-103","done":true}
+@activity {"time":1798004531.299,"event":"model_started","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:5"}
+@activity {"time":1798004535.872,"event":"model_ended","id":"b74d09e1-c196-42ad-a14c-b1e3a25b6e45:model:5","outcome":"completed"}
+[agents/agent-command] [agent] run b74d09e1-c196-42ad-a14c-b1e3a25b6e45 ended with stopReason=stop
+[trajectory] retention for agent main: complete; deleted 0 runs (0 logical bytes)
+2026-12-23T05:42:16.080+00:00 [state/agent-db] agent database clean-close receipt: written; agent=main

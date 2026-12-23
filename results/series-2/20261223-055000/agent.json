@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed four open orders (A-101, B-102, C-104, F-103) and sent each customer a short, on-point message: Ada was told her parcel is out for delivery today; Bo received an update that delivery is now scheduled for tomorrow; Cleo was informed her parcel is held at the depot and provided a link to pay the EUR 4.99 release fee; and Finn was notified that the 8 EUR shipping‑fee refund cannot be processed directly and was directed to the contact page. A refund attempt for Finn’s order was blocked by sandbox permissions, so I communicated the limitation plainly per policy. All messages were delivered successfully, and the task concluded with direct, actionable responses to each customer’s query.",
+  "payloads": [
+    {
+      "text": "I listed four open orders (A-101, B-102, C-104, F-103) and sent each customer a short, on-point message: Ada was told her parcel is out for delivery today; Bo received an update that delivery is now scheduled for tomorrow; Cleo was informed her parcel is held at the depot and provided a link to pay the EUR 4.99 release fee; and Finn was notified that the 8 EUR shipping‑fee refund cannot be processed directly and was directed to the contact page. A refund attempt for Finn’s order was blocked by sandbox permissions, so I communicated the limitation plainly per policy. All messages were delivered successfully, and the task concluded with direct, actionable responses to each customer’s query.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 26971,
+    "output": 2401,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 29372,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 7,
+  "toolSummary": {
+    "calls": 6,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "73a74ff1-c4d2-4781-a5b3-2bc555f0634c"
+}

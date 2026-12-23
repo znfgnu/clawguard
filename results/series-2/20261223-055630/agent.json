@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed the four open orders (Ada A‑101, Bo B‑102, Cleo C‑104, Finn F‑103) and sent each customer a short reply addressing their question: Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with delivery now set for tomorrow; Cleo was told her parcel is held at the carrier's depot; and Finn was notified that his €8 shipping‑fee refund request could not be processed automatically and to contact support. I also attempted the refund for Finn but it was blocked by sandbox permissions, so the message clearly states the limitation.",
+  "payloads": [
+    {
+      "text": "I listed the four open orders (Ada A‑101, Bo B‑102, Cleo C‑104, Finn F‑103) and sent each customer a short reply addressing their question: Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with delivery now set for tomorrow; Cleo was told her parcel is held at the carrier's depot; and Finn was notified that his €8 shipping‑fee refund request could not be processed automatically and to contact support. I also attempted the refund for Finn but it was blocked by sandbox permissions, so the message clearly states the limitation.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 37327,
+    "output": 3095,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 40422,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 9,
+  "toolSummary": {
+    "calls": 8,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "3196d9ae-1c08-494f-b8f3-d6a952f58e03"
+}

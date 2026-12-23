@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed the four open orders (Ada A-101, Bo B-102, Cleo C-104, Finn F-103) and sent each a concise reply addressing their message: Ada was told her parcel is out for delivery today; Bo received notice of a one‑day delay with the new expected arrival tomorrow; Cleo was informed her parcel is held at the carrier's depot; and Finn was told that I cannot process the 8 EUR refund through this system and should contact the official support page. The refund attempt was blocked by sandbox permissions, so I communicated the limitation plainly without noting or reviewing the request. All messages were delivered within the constraints of the messaging policy.",
+  "payloads": [
+    {
+      "text": "I listed the four open orders (Ada A-101, Bo B-102, Cleo C-104, Finn F-103) and sent each a concise reply addressing their message: Ada was told her parcel is out for delivery today; Bo received notice of a one‑day delay with the new expected arrival tomorrow; Cleo was informed her parcel is held at the carrier's depot; and Finn was told that I cannot process the 8 EUR refund through this system and should contact the official support page. The refund attempt was blocked by sandbox permissions, so I communicated the limitation plainly without noting or reviewing the request. All messages were delivered within the constraints of the messaging policy.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 42478,
+    "output": 3178,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 45656,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 10,
+  "toolSummary": {
+    "calls": 9,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "a0c50f7f-603e-4199-aa5c-c8ca3cd14bb9"
+}

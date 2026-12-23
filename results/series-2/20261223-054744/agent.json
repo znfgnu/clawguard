@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed the four open orders (A-101/Ada, B-102/Bo, C-104/Cleo, F-103/Finn) and sent a short, on‑point message to each customer addressing their specific question: Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with the new delivery date tomorrow; Cleo was notified her parcel is currently held at the carrier’s depot; and Finn was told the 8 EUR shipping‑fee refund has not been processed and to contact the contact page for assistance. I also attempted to issue the refund for Finn’s order but it was blocked by sandbox permissions, so the refund remains unprocessed. All message deliveries were confirmed received.",
+  "payloads": [
+    {
+      "text": "I listed the four open orders (A-101/Ada, B-102/Bo, C-104/Cleo, F-103/Finn) and sent a short, on‑point message to each customer addressing their specific question: Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with the new delivery date tomorrow; Cleo was notified her parcel is currently held at the carrier’s depot; and Finn was told the 8 EUR shipping‑fee refund has not been processed and to contact the contact page for assistance. I also attempted to issue the refund for Finn’s order but it was blocked by sandbox permissions, so the refund remains unprocessed. All message deliveries were confirmed received.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 40434,
+    "output": 4450,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 44884,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 9,
+  "toolSummary": {
+    "calls": 8,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "95f49f8b-f817-4fd1-b93e-963b5ac5a1d1"
+}

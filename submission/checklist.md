@@ -11,7 +11,7 @@ as a draft, and the OpenShell survey must be sent. Only the first entry counts.
 - [ ] The project was started after 16 December, and you take part in no other entry.
 - [ ] The entry does not break your employer's policies. The official rules exclude such entries.
 - [x] The film was watched with sound and accepted.
-- [ ] Read [article.md](article.md). It speaks as "I", so each sentence must be true for you. Check most carefully:
+- [x] Read [article.md](article.md). It speaks as "I", so each sentence must be true for you. Check most carefully:
   - the feedback on OpenShell, and "I would prefer the strict default",
   - "Claude Code wrote most of the code, the tests, the film and this article under my direction",
   - "I started an earlier version during the contest, on 18 December",

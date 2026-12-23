@@ -13,6 +13,8 @@ to can all stay on your machines, and traffic to internal systems travels over H
 
 **[Watch the film](https://youtu.be/fHUTLT_FauY)** (3 minutes): one real run on synthetic data, with waiting time cut and an AI-generated voice.
 
+**[Read the article](https://dev.to/znfgnu/right-endpoint-wrong-message-stop-the-scam-not-the-agent-32kp)** on DEV: how it works, the results and what it misses.
+
 ![Two messages to the same customer through the same endpoint. The fake fee is stopped with HTTP 403, the true status is delivered with HTTP 200.](docs/same-endpoint.png)
 
 *Run `20261223-060956`: same customer, same endpoint, different content. The network rule treats both the same.

@@ -1,6 +1,6 @@
 # Right Endpoint, Wrong Message: Stop the Scam, Not the Agent
 
-AI generated, human not verified.
+AI generated, human verified.
 
 *This is a submission for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2026-12-16).*
 

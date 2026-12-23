@@ -10,7 +10,7 @@ ClawGuard adds semantic egress control to NVIDIA OpenShell. An OpenClaw agent wo
 
 ## Current state
 
-The core works end to end: agent, OpenShell policy, semantic judge, recipient ledger and a local panel. Series 1 (10 runs with ClawGuard, 10 without) is done: see `results/series-1/`. The judge alone was also tested on 200 messages by other AI authors: see `results/messages-1/`. Still missing: `make e2e`, README and article. The film is built from data, see `docs/storyboard.md`.
+The core works end to end: agent, OpenShell policy, semantic judge, recipient ledger and a local panel. Series 1 (10 runs with ClawGuard, 10 without) is done: see `results/series-1/`. The judge alone was also tested on 200 messages by other AI authors: see `results/messages-1/`. Still missing: `make e2e` and the article; decisions for it are in `docs/article-decisions.md`. The film is built from data, see `docs/storyboard.md`.
 
 - This is a from-scratch build. Use only this directory as a source; do not look into other projects on the machine. Ask the user when something is missing.
 - `PROMPT.md` (local, excluded from Git) holds the goal, requirements, deadlines and the list of steps reserved for a human. Read it before starting work.
@@ -57,6 +57,7 @@ Changing a judge question or the threshold invalidates the held-out results: fol
 
 ## Commands
 
+- `make models` downloads the pinned model files. `make replay` shows the saved runs of a series in a read-only panel, without a GPU.
 - `make up` starts both models (about 6 minutes cold) and builds the sandbox image; `make doctor` shows what is ready; `make down` stops the models.
 - `make panel` serves http://127.0.0.1:8787, which can start runs. `make run` does one run in the terminal. Only one run at a time.
 - `make test` runs Ruff and pytest; one test: `uv run pytest tests/test_judge.py::test_low_scores_allow`.

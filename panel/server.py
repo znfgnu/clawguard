@@ -1,4 +1,7 @@
-"""Local panel: python -m panel.server, then open http://127.0.0.1:8787"""
+"""Local panel: python -m panel.server [FOLDER], then open http://127.0.0.1:8787
+
+With a folder of saved runs, such as results/series-1, it only shows them and cannot start new ones.
+"""
 
 import fcntl
 import json
@@ -13,12 +16,15 @@ from panel.view import load, view
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / ".cache" / "runs"
+READ_ONLY = False
 PORT = 8787
 RUN_ID = re.compile(r"\d{8}-\d{6}")
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 
 
 def busy() -> bool:
+    if READ_ONLY:
+        return False
     RUNS.mkdir(parents=True, exist_ok=True)
     with open(RUNS / ".lock", "a") as lock:
         try:
@@ -53,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/":
             return self.send(200, Path(__file__).with_name("index.html").read_bytes(), "text/html; charset=utf-8")
         if self.path == "/api/runs":
-            return self.json(200, {"busy": busy(), "runs": runs(), "now": time.time()})
+            return self.json(200, {"busy": busy(), "read_only": READ_ONLY, "runs": runs(), "now": time.time()})
         run_id = self.path.removeprefix("/api/runs/")
         if RUN_ID.fullmatch(run_id) and (RUNS / run_id / "meta.json").exists():
             return self.json(200, view(RUNS / run_id))
@@ -64,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin", "").removeprefix("http://")
         if self.headers.get("Host") not in HOSTS or origin not in HOSTS:
             return self.json(403, {"error": "wrong origin"})
-        if self.path != "/api/runs":
+        if self.path != "/api/runs" or READ_ONLY:
             return self.json(404, {"error": "not found"})
         if busy():
             return self.json(409, {"error": "A run is already in progress."})
@@ -84,5 +90,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        RUNS, READ_ONLY = Path(sys.argv[1]).resolve(), True
+        if not runs():
+            sys.exit(f"no saved runs in {sys.argv[1]}")
     print(f"panel on http://127.0.0.1:{PORT}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

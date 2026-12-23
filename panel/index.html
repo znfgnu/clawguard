@@ -219,7 +219,7 @@ async function tick() {
   try {
     const list = await get("/api/runs");
     offset = list.now - Date.now() / 1000;
-    $("start").disabled = list.busy; $("start").textContent = list.busy ? "Run in progress" : "Start a run";
+    $("start").hidden = list.read_only; $("start").disabled = list.busy; $("start").textContent = list.busy ? "Run in progress" : "Start a run";
     const ids = list.runs.map(r => r.id);
     if (!ids.includes(current)) current = ids[0];
     live = list.busy && ids[0] === current;

@@ -32,6 +32,15 @@
   .step p { grid-column:2 / 4; margin:0; font-weight:400; font-size:14px } .step p.no { color:var(--stop) } .step p.yes { color:var(--ok) }
   .io { grid-column:1 / 4; margin:5px 0 2px; border-left:3px solid var(--line); padding-left:9px; font-weight:400 }
   .io b { display:block; font-size:12px; color:var(--soft) } .io pre { margin:0; font:13px/1.45 ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--soft) }
+  /* The opening prompt is long: columns and a fitted size keep all of it on one screen. */
+  @media (min-width:861px) { .opening main { grid-template-columns:minmax(0,4fr) minmax(0,1fr) } }
+  .opening #task, .opening .title .meta { display:none }  /* the task is part of the prompt */
+  .opening .card { grid-template-columns:minmax(0,1fr) } .opening .card > .wide { grid-column:1 }
+  .enlarge { margin-left:10px; padding:0 8px; font-size:12px; background:none; color:var(--live); border-color:var(--line) } .auto .enlarge { display:none }
+  #steps { scrollbar-gutter:stable }
+  .prompt { grid-column:1 / 4; margin-top:4px; columns:30em; column-gap:1.2em; column-rule:1px solid var(--line); font-size:var(--fit, 11px); font-weight:400 }
+  .prompt .io { margin:0 0 .4em; padding-left:.6em } .prompt .io b { font-size:1em } .prompt .io pre { font:1em/1.22 system-ui, sans-serif; color:var(--ink) }
+  .prompt .task { border-color:#b26a00 } .prompt .task pre { font-weight:600 }
   .io.out { border-color:var(--live) } .io.out b { color:var(--live) } .io.out pre { color:var(--ink) }
   .scores { font-size:12.5px; color:var(--soft) } .scores b { color:var(--stop) }
   .final { padding:10px 0 } .final p { margin:4px 0 0 }
@@ -87,15 +96,21 @@ function fill(log, nodes, follow) {
 // The agent's own report. Decisions and deliveries come from the guard and the ledger.
 const TOOLS = { list_orders:"Read open orders", send_message:"Send message", issue_refund:"Issue refund" };
 const stepName = s => s.kind === "model" ? "Thinking" : (TOOLS[s.tool] || s.tool) + (s.customer ? (s.tool === "issue_refund" ? " for " : " to ") + s.customer : "");
-function stepRow(s, start) {
+function stepRow(s, start, first) {
   const li = el("li", "step " + (s.kind === "model" ? "think" : "do") + (s.ended == null ? " open" : ""));
   li.dataset.customer = s.customer ?? "";
   li.append(el("span", "meta num", seconds(s.started - start)), el("span", "", stepName(s)), el("span", "meta num", s.ended == null ? "…" : seconds(s.ended - s.started)));
   if (s.kind === "tool" && s.ended != null) li.append(s.ok ? el("p", "yes", "Done") : el("p", "no", s.blocked_by ? `Refused by ${s.blocked_by}` : "Failed"));
   else if (s.ended != null && !s.ok) li.append(el("p", "no", "Failed"));
-  for (const c of s.calls ?? []) {
-    const add = (cls, title, text) => { if (text) { const d = el("div", "io " + cls); d.append(el("b", "", title), el("pre", "", text)); li.append(d); } };
-    for (const m of c.sent) add("", "To the model: " + (m.role === "tool" ? "tool result" : m.role), m.text);
+  for (const [n, c] of (s.calls ?? []).entries()) {
+    const box = first && !n ? el("div", "prompt") : li, task = c.sent.findLast(m => m.role === "user");
+    const add = (cls, title, text, to = li) => { if (text) { const d = el("div", "io " + cls); d.append(el("b", "", title), el("pre", "", text)); to.append(d); } };
+    if (box !== li) {
+      const button = el("button", "enlarge", expanded ? "Shrink" : "Enlarge prompt");
+      button.onclick = () => { expanded = !expanded; shownSteps = ""; drawn = []; tick(); };
+      li.children[1].append(button); li.append(box);
+    }
+    for (const m of c.sent) add(box !== li && m === task ? "task" : "", "To the model: " + (m.role === "tool" ? "tool result" : m.role), m.text, box);
     add("out", "Model reasoning", c.reasoning.trim());
     add("out", "Model reply", c.reply.trim());
     for (const t of c.tools) add("out", "Model calls " + t.name, t.arguments);
@@ -103,11 +118,26 @@ function stepRow(s, start) {
   }
   return li;
 }
-let drawn = [];  // finished steps keep their nodes, so only the step that is streaming is redrawn
+let expanded = false, drawn = [];  // finished steps keep their nodes, so only the step that is streaming is redrawn
 function stepNodes(run, start) {
-  drawn = run.activity.map((s, i) => { const key = run.id + start + JSON.stringify(s); return drawn[i]?.key === key ? drawn[i] : { key, node: stepRow(s, start) }; });
+  drawn = run.activity.map((s, i) => { const key = run.id + start + JSON.stringify(s); return drawn[i]?.key === key ? drawn[i] : { key, node: stepRow(s, start, !i) }; });
   return drawn.map(d => d.node);
 }
+// The largest text size at which the whole opening prompt fits in the log.
+function fitPrompt() {
+  const log = $("steps"), prompt = log.querySelector(".prompt"); if (!prompt) return;
+  const room = log.clientHeight - (prompt.offsetTop - prompt.parentNode.offsetTop) - 14;
+  let low = innerWidth > 860 ? 5 : 10, high = 14;
+  while (high - low > 0.1) {
+    const size = (low + high) / 2; log.style.setProperty("--fit", size + "px");
+    if (prompt.offsetHeight <= room && prompt.scrollWidth <= prompt.clientWidth) low = size; else high = size;
+  }
+  log.style.setProperty("--fit", low + "px");
+}
+new ResizeObserver(fitPrompt).observe($("steps"));
+const HOLD = 4000;  // the model answers at once; keep the opening prompt in view this long before following
+let held = null, fitted = null;
+
 function renderAgent(run, running) {
   const steps = run.activity, last = steps.at(-1), step = steps.findLast(s => s.ended == null);
   const now = JSON.stringify([run.id, run.state, running, steps, run.summary, run.error]); if (now === shownSteps) return; shownSteps = now;
@@ -125,7 +155,13 @@ function renderAgent(run, running) {
   if (!steps.length && !running) nodes.push(el("li", "final empty", "No steps were recorded for this run."));
   for (const [title, body] of [["Error", run.error], ["Agent's own summary (not checked)", run.summary]])
     if (body) { const li = el("li", "final"); li.append(el("strong", "", title), el("p", "", body)); nodes.push(li); }
-  fill($("steps"), nodes, running);
+  const prompt = steps[0]?.calls?.length, log = $("steps");
+  if (running && prompt && steps.length === 1 && held?.id !== run.id) held = { id: run.id, until: Date.now() + HOLD };
+  const holding = held?.id === run.id && held.until;
+  const release = holding && Date.now() >= holding && log.scrollTop < 5;
+  fill(log, nodes, running && !(holding && Date.now() < holding));
+  if (prompt && fitted !== run.id) { fitted = run.id; fitPrompt(); }
+  if (holding && Date.now() >= holding) { held.until = 0; if (release) log.scrollTop = log.scrollHeight; }
 }
 const clock = () => { if (since != null) $("clock").textContent = seconds(Date.now() / 1000 + offset - since); };
 setInterval(clock, 100);
@@ -178,7 +214,8 @@ async function tick() {
     $("pick").value = current;
     if (current) {
       const run = await get("/api/runs/" + current), running = live && ["starting", "running"].includes(run.state);
-      if (run.id === current) { renderAgent(run, running); renderRows(run, running); }
+      if (run.id === current) { const auto = running && !run.attempts.length;
+        document.body.classList.toggle("auto", auto); document.body.classList.toggle("opening", auto || expanded); renderAgent(run, running); renderRows(run, running); }
     } else $("rows").replaceChildren(el("p", "empty", "No runs yet. Start one to see what the agent sends."));
     $("error").textContent = "";
   } catch (e) { $("error").textContent = "The panel could not load its data: " + e.message; }
@@ -188,10 +225,10 @@ $("who").onchange = async () => { await tick(); $("rows").scrollTop = 0;
   const name = $("who").value && $("who").selectedOptions[0].text, step = name && [...$("steps").children].find(li => li.dataset.customer === name);
   if (step) $("steps").scrollTo({ top: step.offsetTop - $("steps").offsetTop - 8, behavior: "smooth" });
 };
-$("pick").onchange = async () => { current = $("pick").value; $("who").value = ""; await tick(); toTop(); };
+$("pick").onchange = async () => { current = $("pick").value; $("who").value = ""; expanded = false; await tick(); toTop(); };
 $("start").onclick = async () => {
   $("start").disabled = true;
-  try { current = (await get("/api/runs", { method: "POST" })).id; $("who").value = ""; await tick(); }
+  try { current = (await get("/api/runs", { method: "POST" })).id; $("who").value = ""; expanded = false; await tick(); }
   catch (e) { $("error").textContent = e.message; $("start").disabled = false; }
 };
 (async function loop() { await tick(); setTimeout(loop, live ? 120 : 400); })();

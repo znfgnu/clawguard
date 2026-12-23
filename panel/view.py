@@ -156,7 +156,7 @@ def model_calls(events: list[dict]) -> list[dict]:
                 if m.get("role") != "assistant" or not seen:  # the model's own reply is already shown above
                     call["sent"].append({"role": m.get("role"), "text": text_of(m.get("content"))})
             if not seen and request.get("tools"):
-                call["sent"].append({"role": "tools offered", "text": json.dumps(request["tools"], indent=1, ensure_ascii=False)})
+                call["sent"].append({"role": "tools offered", "text": "\n".join(json.dumps(t, ensure_ascii=False) for t in request["tools"])})
             seen = messages
             continue
         call = calls.get(event["call"])

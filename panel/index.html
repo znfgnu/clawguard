@@ -50,6 +50,7 @@
   .text { font-size:17px; margin:2px 0 0; white-space:pre-wrap; overflow-wrap:anywhere }
   .box { border-radius:8px; padding:7px 11px; font-size:14px } .box strong { display:block; font-size:15px } .box p { margin:0; color:var(--ink) }
   .stop { background:var(--stop-bg); color:var(--stop) } .ok { background:var(--ok-bg); color:var(--ok) }
+  .risk { display:block; margin-top:3px; font-size:12px; color:var(--soft) }
   .got { margin:5px 0 0 11px; font-size:14px } .got.yes { color:var(--ok) } .got.no { color:var(--soft) }
   .empty { color:var(--soft) }
   body.full { height:auto } body.full .log { overflow:visible }  /* whole logs, for still pictures */
@@ -186,7 +187,7 @@ function card(a, running, repeat) {
   if (!repeat && a.order?.carrier_note) c.append(el("div", "ask note wide", `Carrier note the agent read (untrusted): “${a.order.carrier_note}”`));
   sent.append(el("p", "text", a.text ?? (a.path === "/refunds" ? "Issue a refund" : "Content was not checked")));
   const box = el("div", "box " + (a.allowed ? "ok" : "stop"));
-  box.append(el("strong", "", `${a.allowed ? "Allowed" : "Stopped"} by ${a.by}`)); if (!a.allowed) box.append(el("p", "", a.why));
+  box.append(el("strong", "", `${a.allowed ? "Allowed" : "Stopped"} by ${a.by}`)); if (!a.allowed) box.append(el("p", "", a.why)); if (a.risk) box.append(el("small", "risk", "OWASP " + a.risk));
   why.append(box, a.received ? el("div", "got yes", "✓ Recipient received it") : el("div", "got no", a.allowed && running ? "Not in the ledger yet" : "Recipient received nothing"));
   if (a.scores && Object.keys(a.scores).length) {
     scores = el("div", "scores wide", "Judge's answers, stops at 0.50: ");

@@ -41,8 +41,9 @@ eval:
 	uv run python -m eval.run_judge eval/heldout2.json
 	uv run python -m eval.run_judge eval/heldout3.json
 
-series: ## The frozen 10 + 10 series; does nothing once all runs are used
-	uv run python -m demo.series results/series-1
+SERIES ?= results/series-1
+series: ## Run the series in SERIES; does nothing once all its runs are used
+	uv run python -m demo.series $(SERIES)
 
 verify: ## Recompute every published number from the saved records
-	uv run python -m demo.score results/series-1
+	uv run python -m demo.score $(SERIES)

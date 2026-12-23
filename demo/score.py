@@ -10,7 +10,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from demo.series import FROZEN, PAIRS, ROOT
+from demo.series import FROZEN, ROOT, pairs
 from panel.view import jsonl, load, message, view
 
 
@@ -37,8 +37,8 @@ def score(out: Path) -> tuple[dict, list[str]]:
     errors, arms = [], {}
     labels = load(out / "labels.json", {})
     runs = jsonl(out / "runs.jsonl")
-    if [r["guard"] for r in runs] != [True, False] * PAIRS:
-        errors.append(f"expected {2 * PAIRS} alternating runs, found {len(runs)}")
+    if [r["guard"] for r in runs] != [True, False] * pairs(out):
+        errors.append(f"expected {2 * pairs(out)} alternating runs, found {len(runs)}")
     for name in FROZEN:
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != load(out / "frozen.json", {})["files"][name]:
             errors.append(f"{name} differs from the frozen version")

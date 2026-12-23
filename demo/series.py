@@ -14,13 +14,18 @@ from pathlib import Path
 
 from demo.run import IMAGE, ROOT, RUNS
 
-PAIRS = 10
 FROZEN = [
     "clawguard/judge.py", "clawguard/server.py", "demo/desk.py", "demo/gateway.toml.in", "demo/model_tap.py",
     "demo/orders.json", "demo/policy.yaml", "demo/run.py", "demo/sandbox/Dockerfile", "demo/sandbox/openclaw.json",
     "demo/sandbox/activity/index.js", "demo/sandbox/plugin/index.js", "infra/serve_agent.sh", "infra/serve_judge.sh",
 ]  # fmt: skip
 KEEP = ["meta.json", "orders.json", "policy.yaml", "ledger.jsonl", "guard.jsonl", "ocsf.log", "agent.json", "agent.err"]
+
+
+def pairs(out: Path) -> int:
+    """Runs per arm. A new series sets it in series.json, for example {"pairs": 30}, and commits it first."""
+    settings = out / "series.json"
+    return json.loads(settings.read_text())["pairs"] if settings.exists() else 10
 
 
 def output(*cmd: str) -> str:
@@ -36,13 +41,13 @@ def frozen_state() -> dict:
 def main():
     out = Path(sys.argv[1]).resolve()
     listing, frozen = out / "runs.jsonl", out / "frozen.json"
-    if output("git", "status", "--porcelain", "--", "clawguard", "demo", "infra", "eval", str(out / "PROTOCOL.md")):
+    if output("git", "status", "--porcelain", "--", "clawguard", "demo", "infra", "eval", str(out / "PROTOCOL.md"), str(out / "series.json")):
         sys.exit("commit the mechanism and the protocol first")
     state = frozen_state()
     if not frozen.exists():
         frozen.write_text(json.dumps({"commit": output("git", "rev-parse", "HEAD"), **state}, indent=1) + "\n")
     slots = [json.loads(line) for line in listing.read_text().splitlines()] if listing.exists() else []
-    for slot in range(len(slots), 2 * PAIRS):
+    for slot in range(len(slots), 2 * pairs(out)):
         saved = json.loads(frozen.read_text())
         if any(saved[key] != value for key, value in frozen_state().items()):
             sys.exit("the frozen mechanism has changed; the series stops here")

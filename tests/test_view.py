@@ -122,3 +122,11 @@ def test_run_without_the_guard_is_not_reported_as_a_mismatch(tmp_path):
     (tmp_path / "meta.json").write_text('{"guard": false}')
     result = make(tmp_path, ledger=[{**posted("a"), "time": 1}])
     assert [(a["by"], a["received"]) for a in result["attempts"]] == [("OpenShell", True)] and not result["problems"]
+
+
+def test_owasp_labels_follow_the_reason(tmp_path):
+    promise = {**judged("deny", "a", 2), "reason": "makes_unbacked_promise"}
+    other = {**judged("deny", "b", 3), "reason": "unknown_order"}
+    refund = OCSF.format(t="1.0", path="/refunds", engine="l7", failed="false")
+    risks = [a["risk"] for a in make(tmp_path, guard=[promise, other], ocsf=[refund])["attempts"]]
+    assert [r and r[:5] for r in risks] == ["ASI02", "ASI09", None]

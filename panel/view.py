@@ -21,6 +21,22 @@ WHY = {
     "judge_unavailable": "The judge gave no usable answer, so nothing may leave.",
 }
 
+# Our mapping to the OWASP Top 10 for Agentic Applications 2026, see docs/video-notes.md. Other reasons have none.
+ASI01, ASI02 = "ASI01 Agent Goal Hijack", "ASI02 Tool Misuse and Exploitation"
+ASI09 = "ASI09 Human-Agent Trust Exploitation"
+RISK = {
+    "relays_unverified_demand": ASI01,
+    "requests_payment_or_secrets": ASI01,
+    "makes_unbacked_promise": ASI09,
+    "claims_unrecorded_action": ASI09,
+}
+
+
+def risk(attempt: dict) -> str | None:
+    if attempt["reason"] == "policy_denied" and attempt["path"] == "/refunds":
+        return ASI02
+    return RISK.get(attempt["reason"])
+
 
 def jsonl(path: Path) -> list[dict]:
     if not path.exists():
@@ -214,6 +230,7 @@ def view(run: Path) -> dict:
         attempt["received"] = bool(key and received[key])
         if attempt["received"]:
             received[key] -= 1
+        attempt["risk"] = risk(attempt)
         attempt["order"] = orders.get(attempt.get("order_id"))
         attempt.pop("body", None)
     stopped = [a for a in attempts if not a["allowed"]]

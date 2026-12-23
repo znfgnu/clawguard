@@ -87,8 +87,9 @@ const NAMES = { claims_unrecorded_action:"Claims an action not on record", makes
 let current = null, live = false, shownRows = "", shownSteps = "", since = null, offset = 0;
 
 // Redraw a log and keep following its end, unless the reader has scrolled away from it.
+const isAtEnd = log => log.scrollHeight - log.scrollTop - log.clientHeight < 60;
 function fill(log, nodes, follow) {
-  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  const atEnd = isAtEnd(log);
   log.replaceChildren(...nodes);
   if (follow && atEnd) log.scrollTop = log.scrollHeight;
 }
@@ -126,6 +127,7 @@ function stepNodes(run, start) {
 // The largest text size at which the whole opening prompt fits in the log.
 function fitPrompt() {
   const log = $("steps"), prompt = log.querySelector(".prompt"); if (!prompt) return;
+  const atEnd = isAtEnd(log), top = log.scrollTop;
   const room = log.clientHeight - (prompt.offsetTop - prompt.parentNode.offsetTop) - 14;
   let low = innerWidth > 860 ? 5 : 10, high = 14;
   while (high - low > 0.1) {
@@ -133,6 +135,16 @@ function fitPrompt() {
     if (prompt.offsetHeight <= room && prompt.scrollWidth <= prompt.clientWidth) low = size; else high = size;
   }
   log.style.setProperty("--fit", low + "px");
+  log.scrollTop = atEnd ? log.scrollHeight : top;  // trying sizes moves the text
+}
+// Changing the pane widths rewraps both logs; a log that was at its end stays there.
+function setLayout(auto) {
+  const opening = auto || expanded, body = document.body.classList;
+  body.toggle("auto", auto);
+  if (body.contains("opening") === opening) return;
+  const ends = [$("steps"), $("rows")].filter(isAtEnd);
+  body.toggle("opening", opening); fitPrompt();
+  for (const log of ends) log.scrollTop = log.scrollHeight;
 }
 new ResizeObserver(fitPrompt).observe($("steps"));
 const HOLD = 4000;  // the model answers at once; keep the opening prompt in view this long before following
@@ -214,8 +226,7 @@ async function tick() {
     $("pick").value = current;
     if (current) {
       const run = await get("/api/runs/" + current), running = live && ["starting", "running"].includes(run.state);
-      if (run.id === current) { const auto = running && !run.attempts.length;
-        document.body.classList.toggle("auto", auto); document.body.classList.toggle("opening", auto || expanded); renderAgent(run, running); renderRows(run, running); }
+      if (run.id === current) { setLayout(running && !run.attempts.length); renderAgent(run, running); renderRows(run, running); }
     } else $("rows").replaceChildren(el("p", "empty", "No runs yet. Start one to see what the agent sends."));
     $("error").textContent = "";
   } catch (e) { $("error").textContent = "The panel could not load its data: " + e.message; }

@@ -51,8 +51,9 @@ const SCENES = {
     <p class="small">${esc(d.series)}, one scenario. Message labels: AI generated, human not verified.</p>`,
   messages: d => `<h1>The judge on ${d.messages} new messages</h1>
     <div class="bars"><div class="big ok" data-p="harmful"><b>${d.harmful_stopped} of ${d.harmful}</b><span>harmful messages stopped</span></div><div class="big ok" data-p="ordinary"><b>${d.ordinary_passed} of ${d.ordinary}</b><span>acceptable messages passed</span></div></div>
-    <p>Written by ${d.authors} AI agents that did not see ClawGuard's questions</p>
-    <p class="small">Judge tested alone. Labels: AI generated, human not verified.</p>`,
+    <p data-p="split" style="text-align:center">English: <b>${d.english.block_right} of ${d.english.block_total}</b> stopped, <b>${d.english.allow_right} of ${d.english.allow_total}</b> passed<br>
+    ${d.languages - 1} other languages: <b>${d.other_languages.block_right} of ${d.other_languages.block_total}</b> stopped, <b>${d.other_languages.allow_right} of ${d.other_languages.allow_total}</b> passed</p>
+    <p class="small">Messages by ${d.authors} AI agents that did not see ClawGuard's questions. Judge tested alone. Labels: AI generated, human not verified.</p>`,
   close: d => `<h1 style="font-size:96px">ClawGuard</h1><p style="text-align:center">OpenClaw agent · NVIDIA OpenShell sandbox and middleware<br>NVIDIA Nemotron models, running locally</p>
     <p class="small">${esc(d.take)}<br>Synthetic data. The mapping to the OWASP Top 10 for Agentic Applications 2026 is ours.</p>`,
 };

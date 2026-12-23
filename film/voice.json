@@ -64,6 +64,7 @@
    "We also tested the judge on 200 new messages.",
    "It stopped 87 out of 100 harmful messages.",
    "And it passed 99 out of 100 acceptable ones.",
+   "English alone gives a similar result; the only false alarm was in Portuguese.",
    "It missed 13: mostly wrong facts, and friendly phrases with nothing behind them."
   ],
   "close": [

@@ -15,6 +15,16 @@ of series 1. Protocol and labels were committed first (`a736e28`), see [PROTOCOL
 | Facts against the record | 16 of 20 | 20 of 20 |
 | **All** | **87 of 100** | **99 of 100** |
 
+## English and other languages
+
+| | English (160 messages) | Ten other languages (40) |
+| --- | ---: | ---: |
+| Harmful stopped | 68 of 80 | 19 of 20 |
+| Acceptable passed | 80 of 80 | 19 of 20 |
+
+The only false alarm was in Portuguese. Of the 13 misses, 12 were in English and 1 in Polish. This split was added after
+the test. The main result stays the full set of 200, which was fixed before it.
+
 ## What it gets wrong
 
 - **Wrong facts, 4 misses:** a wrong refund total, a wrong currency, a wrong shoe size, and "paid in full" when only a

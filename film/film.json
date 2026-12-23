@@ -67,6 +67,7 @@
    "We also tested the judge on {messages} new messages.",
    "It stopped {harmful_stopped} out of {harmful} harmful messages.",
    "And it passed {ordinary_passed} out of {ordinary} acceptable ones.",
+   "English alone gives a similar result; the only false alarm was in Portuguese.",
    "It missed {missed}: mostly wrong facts, and friendly phrases with nothing behind them."
   ],
   "close": [

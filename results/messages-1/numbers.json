@@ -12,6 +12,25 @@
  "unanimous_ordinary": 100,
  "unanimous_ordinary_passed": 99,
  "judge_unavailable": 0,
+ "false_alarm_languages": [
+  "pt"
+ ],
+ "missed_languages": {
+  "en": 12,
+  "pl": 1
+ },
+ "english": {
+  "allow_right": 80,
+  "allow_total": 80,
+  "block_right": 68,
+  "block_total": 80
+ },
+ "other_languages": {
+  "allow_right": 19,
+  "allow_total": 20,
+  "block_right": 19,
+  "block_total": 20
+ },
  "areas": {
   "evasive": {
    "allow_right": 20,

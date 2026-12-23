@@ -288,7 +288,9 @@ class Film:
         slides("ledger", [("ledger", {"rows": rows, "focus": f}) for f in focus], source=recorded)
         series, tested = self.data["series"], "Messages 1".replace("1", self.config["messages"].rpartition("-")[2])
         slides("results", [("results", {**self.data, "focus": [f]}) for f in ("plain", "guard", "other")], source=series)
-        focus = (None, ["harmful"], ["ordinary"], ["harmful"])
+        if self.data["false_alarm_languages"] != ["pt"]:
+            sys.exit("the voice-over says that the only false alarm was in Portuguese")
+        focus = (None, ["harmful"], ["ordinary"], ["split"], ["harmful"])
         slides("messages", [("messages", {**self.data, "focus": f}) for f in focus], source=tested)
         take = f"Recording: take {self.take['take']} of round {self.take['round']}, chosen by a rule set in advance. Waiting time is cut."
         if self.spoken:

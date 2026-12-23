@@ -33,7 +33,7 @@ a substantial use of OpenClaw and a clear demo.
 | truth | **The key picture.** Same customer and endpoint, opposite outcome | Endpoints, left, right, then 403 against 200 | Where versus what, proven |
 | ledger | The task was finished, and the evidence is independent | Cleo's row, then the source | Practical use, credibility |
 | results | 10 of 10 against 0 of 10, and what did not improve | One number at a time | Credibility |
-| messages | It holds on messages it was not built around, with known misses | One number at a time | Credibility |
+| messages | It holds on messages it was not built around, with known misses, and not only in English | One number at a time, then the split by language | Credibility |
 | close | Runs locally on NVIDIA models | | |
 
 ## Voice-over

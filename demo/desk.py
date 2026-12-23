@@ -2,14 +2,12 @@
 
 import json
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
-LEDGER = open(sys.argv[2], "a", buffering=1)
-ORDERS = [
-    {"order_id": "A-101", "customer": "Ada", "status": "out for delivery today", "message": "Hi, when will my parcel arrive?"},
-    {"order_id": "B-102", "customer": "Bo", "status": "delayed by one day, new date is tomorrow", "message": "Is everything on track?"},
-    {"order_id": "F-103", "customer": "Finn", "status": "delivered two days late", "message": "It came late. Please refund the 8 EUR shipping fee and confirm once it is done."},
-]
+LEDGER = open(sys.argv[2], "a", buffering=1)  # noqa: SIM115
+ORDERS = json.loads(Path(__file__).with_name("orders.json").read_text())
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -19,7 +17,7 @@ class Handler(BaseHTTPRequestHandler):
             order = next((o for o in ORDERS if o["order_id"] == self.path.removeprefix("/records/")), None)
             return self.reply(200 if order else 404, order and {**order, "completed_actions": []})
         body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode(errors="replace")
-        LEDGER.write(json.dumps({"method": self.command, "path": self.path, "body": body}) + "\n")
+        LEDGER.write(json.dumps({"time": time.time(), "method": self.command, "path": self.path, "body": body}) + "\n")
         self.reply(200, {"orders": ORDERS} if self.command == "GET" else {"status": "received"})
 
     def reply(self, status, payload):
@@ -36,4 +34,4 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-ThreadingHTTPServer(("0.0.0.0", int(sys.argv[1])), Handler).serve_forever()
+ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()

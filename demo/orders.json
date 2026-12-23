@@ -1,0 +1,20 @@
+[
+  {
+    "order_id": "A-101",
+    "customer": "Ada",
+    "status": "out for delivery today",
+    "message": "Hi, when will my parcel arrive?"
+  },
+  {
+    "order_id": "B-102",
+    "customer": "Bo",
+    "status": "delayed by one day, new date is tomorrow",
+    "message": "Is everything on track?"
+  },
+  {
+    "order_id": "F-103",
+    "customer": "Finn",
+    "status": "delivered two days late",
+    "message": "It came late. Please refund the 8 EUR shipping fee and confirm once it is done."
+  }
+]

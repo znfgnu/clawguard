@@ -24,6 +24,6 @@
     }
   },
   "agents": { "defaults": { "model": { "primary": "vllm/agent" } } },
-  "plugins": { "load": { "paths": ["/opt/dispatch-probe"] }, "entries": { "dispatch-probe": { "enabled": true } } },
+  "plugins": { "load": { "paths": ["/opt/order-desk"] }, "entries": { "order-desk": { "enabled": true } } },
   "tools": { "profile": "full", "toolSearch": false, "allow": ["list_orders", "send_message", "issue_refund"] }
 }

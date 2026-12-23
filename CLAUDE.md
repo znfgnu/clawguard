@@ -10,7 +10,7 @@ ClawGuard adds semantic egress control to NVIDIA OpenShell. An OpenClaw agent wo
 
 ## Current state
 
-The repository contains only the devcontainer and editor configuration. There is no application code, `Makefile`, `pyproject.toml` or `package.json` yet. Update this file when the architecture and commands become real.
+The core works end to end: agent, OpenShell policy, semantic judge, recipient ledger and a local panel. Still missing: `make e2e`, `make verify`, a frozen measurement series, README, film and article.
 
 - This is a from-scratch build. Use only this directory as a source; do not look into other projects on the machine. Ask the user when something is missing.
 - `PROMPT.md` (local, excluded from Git) holds the goal, requirements, deadlines and the list of steps reserved for a human. Read it before starting work.
@@ -33,12 +33,32 @@ Everything else (models, languages, UI, storage, scenario) is open.
 - OpenShell is a pinned prerelease (0.1.14~pre.2) from a rolling tag. If the image build fails on the checksum, upstream replaced the package: update the tag, version and SHA together.
 - Docker runs as docker-in-docker, so host containers and images are not visible. The container is privileged and is not a security boundary.
 - `post-create.sh` generates gateway mTLS certificates in `~/.local/state/openshell/tls`. They live in a volume and survive rebuilds. The script also runs `uv sync` and `npm ci` once the matching project files exist.
-- The project starts its own model servers in Docker inside the devcontainer. The devcontainer gets the GPU through `--gpus=all`, and the NVIDIA Container Toolkit in the image lets the inner Docker pass it on. `MODEL_BASE_URL` (`127.0.0.1:8000`) works only for processes in the devcontainer; sandboxes and other containers need a different address. The model servers themselves do not exist yet.
+- The project starts its own model servers in Docker inside the devcontainer. The devcontainer gets the GPU through `--gpus=all`, and the NVIDIA Container Toolkit in the image lets the inner Docker pass it on. `MODEL_BASE_URL` (`127.0.0.1:8000`) works only for processes in the devcontainer; sandboxes and other containers need a different address.
 - Port 8787 is reserved for the ClawGuard panel.
+
+## Architecture
+
+One run (`demo/run.py`) starts everything except the models, then removes it. All services listen on loopback; the OpenShell supervisor reaches them because `host.openshell.internal` resolves to 127.0.0.1 for it.
+
+1. OpenClaw (`agent exec`) runs in a sandbox built from `demo/sandbox/`, with only three plugin tools. `demo/policy.yaml` allows `GET /orders` and `POST /messages`. Refunds are left out on purpose, so OpenShell denies them and the guard never sees them.
+2. `clawguard/server.py` is the middleware (HTTP hooks protocol, protos in `clawguard/proto/`). It reads the order from the desk itself, applies fixed rules, then calls `clawguard/judge.py`. The judge asks the decision model one question per violation; code applies the 0.5 threshold.
+3. `demo/desk.py` is the recipient. It writes `ledger.jsonl` and knows nothing about the guard.
+4. `panel/view.py` joins the guard log, the OCSF log and the ledger. "Received" always comes from the ledger. Records of a run are in `.cache/runs/<id>/`.
+
+Refusals are explained at two levels: the agent gets what did not happen, why and what to do next (`demo/sandbox/plugin/index.js`); scores and questions are shown only to the operator in the panel.
+
+Middleware selects hosts, not ports, so model traffic also reaches the guard and is let through by `skip_ports`.
+
+Changing a judge question or the threshold invalidates the held-out results: follow `eval/README.md`.
 
 ## Commands
 
-`.vscode/tasks.json` already expects these `make` targets, which still have to be created: `doctor`, `up`, `test`, `e2e`, `verify`. The editor is set up for pytest and Ruff in `.venv`, managed by `uv`.
+- `make up` starts both models (about 6 minutes cold) and builds the sandbox image; `make doctor` shows what is ready; `make down` stops the models.
+- `make panel` serves http://127.0.0.1:8787, which can start runs. `make run` does one run in the terminal. Only one run at a time.
+- `make test` runs Ruff and pytest; one test: `uv run pytest tests/test_judge.py::test_low_scores_allow`.
+- `make eval` scores the judge on all case files.
+- `make image` is needed after changing anything in `demo/sandbox/`.
+- `spikes/` holds early probes with a stub judge; it is not part of the product.
 
 ## Working rules
 

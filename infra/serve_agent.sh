@@ -2,12 +2,11 @@
 # Start the agent model on the GPU. Flags follow NVIDIA's DGX Spark recipe for this
 # checkpoint; memory and context are cut down to leave room for a judge model.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/.."
 hub=/root/.cache/huggingface/hub
 snapshot() { echo "$hub/models--nvidia--$1/snapshots/$2"; }
 docker rm -f clawguard-agent-model >/dev/null 2>&1 || true
-# The sandbox supervisor must reach this port, so it cannot be bound to loopback only.
-docker run -d --name clawguard-agent-model --gpus all --shm-size=1g -p 8000:8000 \
+docker run -d --name clawguard-agent-model --gpus all --shm-size=1g -p 127.0.0.1:8000:8000 \
   -v "$PWD/.cache/hf:/root/.cache/huggingface" -e HF_HUB_OFFLINE=1 -e VLLM_NO_USAGE_STATS=1 \
   vllm/vllm-openai:v0.27.1 \
   --model "$(snapshot NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 bee7596271d1495f6992ae224aefde4410e816b8)" \

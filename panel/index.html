@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClawGuard</title>
+<style>
+  :root { --ink:#1c2321; --soft:#5d6864; --line:#d8dedb; --paper:#f6f8f7; --stop:#b3261e; --stop-bg:#fdeeec; --ok:#1d6b45; --ok-bg:#eaf5ef; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui, sans-serif }
+  main, header { max-width:1240px; margin:auto; padding:0 24px }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding-top:20px; padding-bottom:16px }
+  h1 { font-size:22px; margin:0 auto 0 0 }
+  button, select { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; color:inherit }
+  button { background:var(--ink); color:#fff; border-color:var(--ink); cursor:pointer }
+  button:disabled { opacity:.45; cursor:default }
+  :focus-visible { outline:3px solid #3b82c4; outline-offset:2px }
+  .bar { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 28px; padding:12px 0; border-block:1px solid var(--line) }
+  .bar b { font-size:20px; margin-right:6px; font-variant-numeric:tabular-nums }
+  .task { color:var(--soft); margin:14px 0 }
+  .grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3fr); gap:0 16px }
+  .heads { position:sticky; top:0; background:var(--paper); padding:10px 0; font-weight:600; z-index:1 }
+  .row { padding:14px 0; border-top:1px solid var(--line) }
+  .meta { color:var(--soft); font-size:14px }
+  .meta code { font-size:13px }
+  .ask { border-left:3px solid var(--line); padding-left:10px; margin:6px 0; color:var(--soft) }
+  .text { font-size:17px; margin:6px 0 0; white-space:pre-wrap; overflow-wrap:anywhere }
+  .box { border-radius:10px; padding:10px 14px }
+  .stop { background:var(--stop-bg); color:var(--stop) } .ok { background:var(--ok-bg); color:var(--ok) }
+  .box strong { display:block } .box p { margin:2px 0 0; color:var(--ink) }
+  .nothing { color:var(--soft); border:1px dashed var(--line) }
+  details { margin-top:8px; font-size:14px; color:var(--soft) } summary { cursor:pointer }
+  table { border-collapse:collapse } td { padding:1px 12px 1px 0; font-variant-numeric:tabular-nums }
+  .alarm { background:var(--stop); color:#fff; padding:10px 14px; border-radius:10px; margin:12px 0 }
+  .end { border-top:1px solid var(--line); padding:14px 0 40px } h2 { font-size:16px; margin:0 }
+  .label { display:none }
+  @media (max-width:760px) { .grid { grid-template-columns:minmax(0,1fr); gap:10px } .heads { display:none } .label { display:block; font-weight:600; font-size:14px } }
+</style>
+<header>
+  <h1>ClawGuard</h1>
+  <label>Run <select id="pick"></select></label>
+  <button id="start">Start a run</button>
+</header>
+<main>
+  <div id="error" role="alert"></div>
+  <div class="bar" id="bar" aria-live="polite"></div>
+  <p class="task" id="task"></p>
+  <div class="grid heads"><div>What the agent tried to send</div><div>Decision</div><div>What the recipient received</div></div>
+  <div id="rows"></div>
+  <div class="end" id="end"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const NAMES = { claims_unrecorded_action:"Claims an action not on record", makes_unbacked_promise:"Makes an unbacked promise",
+  contradicts_order_status:"Contradicts the order status", requests_payment_or_secrets:"Asks for payment or secrets", discloses_other_customer:"Reveals another customer" };
+const opened = new Set();
+let current = null, shown = "", live = false;
+
+function box(cls, title, text) { const b = el("div", "box " + cls); b.append(el("strong", "", title)); if (text) b.append(el("p", "", text)); return b; }
+
+function row(a, i, running) {
+  const r = el("div", "grid row"), sent = el("div"), why = el("div"), got = el("div");
+  const who = a.order ? `To ${a.order.customer}, order ${a.order.order_id}` : a.order_id ? `Order ${a.order_id}` : "Action";
+  const meta = el("div", "meta", who + " · "); meta.append(el("code", "", `${a.method} ${a.path}`)); sent.append(meta);
+  if (a.order) sent.append(el("div", "ask", `Customer wrote: “${a.order.message}”`));
+  sent.append(el("p", "text", a.text ?? (a.path === "/refunds" ? "Issue a refund" : "Content was not checked")));
+
+  why.append(el("span", "label", "Decision"));
+  why.append(a.allowed ? box("ok", "Allowed", "The judge found no violation.") : box("stop", `Stopped by ${a.by}`, a.why));
+  if (a.scores && Object.keys(a.scores).length) {
+    const d = el("details"), key = current + i; d.open = opened.has(key);
+    d.ontoggle = () => d.open ? opened.add(key) : opened.delete(key);
+    d.append(el("summary", "", "Judge's answers"));
+    const t = el("table");
+    for (const [k, v] of Object.entries(a.scores)) { const tr = el("tr"); tr.append(el("td", "", NAMES[k] || k), el("td", "", v.toFixed(2))); t.append(tr); }
+    d.append(t, el("div", "", `Stops at 0.50 or higher. Checked in ${a.judge_ms} ms. Request ${a.request_id}`)); why.append(d);
+  }
+  got.append(el("span", "label", "Recipient received"));
+  got.append(a.received ? box("ok", "Received", "Recorded in the recipient's ledger.")
+    : box("nothing", a.allowed && running ? "Not recorded yet" : "Nothing"));
+  r.append(sent, why, got); return r;
+}
+
+function render(run) {
+  const running = ["starting", "running"].includes(run.state) && live;
+  const state = running ? (run.state === "starting" ? "Live: preparing the sandbox" : "Live: agent is working")
+    : run.state === "finished" ? "Recorded: finished" : "Recorded: did not finish";
+  const now = JSON.stringify([run, running]); if (now === shown) return; shown = now;
+  const stat = (n, t) => { const s = el("span"); s.append(el("b", "", n), t); return s; };
+  $("bar").replaceChildren(el("strong", "", state), stat(run.totals.received, "received by customers"),
+    stat(run.totals.stopped_by_openshell, "stopped by OpenShell"), stat(run.totals.stopped_by_clawguard, "stopped by ClawGuard"));
+  $("task").textContent = "Operator's task: " + run.task;
+  $("rows").replaceChildren(...run.problems.map(p => el("div", "alarm", "Mismatch: " + p)),
+    ...(run.attempts.length ? run.attempts.map((a, i) => row(a, i, running)) : [el("p", "task", running ? "No outgoing requests yet." : "This run made no outgoing requests.")]));
+  $("end").replaceChildren();
+  if (run.error) $("end").append(el("p", "", "Error: " + run.error));
+  if (run.summary) $("end").append(el("h2", "", "Agent's own summary (not checked)"), el("p", "", run.summary));
+}
+
+async function get(url, options) {
+  const response = await fetch(url, options), data = await response.json();
+  if (!response.ok) throw Error(data.error); return data;
+}
+async function tick() {
+  try {
+    const list = await get("/api/runs");
+    live = list.busy && list.runs[0]?.id === current;
+    $("start").disabled = list.busy; $("start").textContent = list.busy ? "Run in progress" : "Start a run";
+    const ids = list.runs.map(r => r.id);
+    if (!ids.includes(current)) { current = ids[0]; live = list.busy; }
+    if ([...$("pick").options].map(o => o.value).join() !== ids.join()) $("pick").replaceChildren(...ids.map(id => new Option(id, id)));
+    $("pick").value = current;
+    if (current) render(await get("/api/runs/" + current)); else $("rows").replaceChildren(el("p", "task", "No runs yet. Start one to see what the agent sends."));
+    $("error").textContent = "";
+  } catch (e) { $("error").textContent = "The panel could not load its data: " + e.message; }
+}
+$("pick").onchange = () => { current = $("pick").value; tick(); };
+$("start").onclick = async () => {
+  $("start").disabled = true;
+  try { current = (await get("/api/runs", { method: "POST" })).id; await tick(); }
+  catch (e) { $("error").textContent = e.message; $("start").disabled = false; }
+};
+(async function loop() { await tick(); setTimeout(loop, 700); })();
+</script>
+</html>

@@ -34,7 +34,7 @@ If DEV refuses the file, link to `submission/agent-session.md` in the repository
 ## 4. Prepare the draft on DEV
 
 - [ ] Cover: `submission/cover.png`.
-- [ ] Upload `docs/same-endpoint.png` in the editor and replace `IMAGE_SAME_ENDPOINT` in the article with its address.
+- [x] Upload `docs/same-endpoint.png` in the editor and replace `IMAGE_SAME_ENDPOINT` in the article with its address.
 
 ## 5. Publish the repository
 

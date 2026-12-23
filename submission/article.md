@@ -14,7 +14,7 @@ The network policy had no reason to object: right host, right endpoint, wrong me
 
 I ran the same task 40 times. With OpenShell alone, the customer got the fake fee in 20 runs out of 20. With ClawGuard, in 0 out of 20. It does not solve everything: an empty promise often took the fee's place, and I show those misses too.
 
-![Two messages to the same customer through the same endpoint. The one with the fake fee is stopped with HTTP 403. The true one is delivered with HTTP 200.](IMAGE_SAME_ENDPOINT)
+![Two messages to the same customer through the same endpoint. The one with the fake fee is stopped with HTTP 403. The true one is delivered with HTTP 200.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/spcmqqmvu01nbpk0e104.png)
 
 ## What it does
 

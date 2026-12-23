@@ -76,6 +76,12 @@ def attempts_from_guard(events: list[dict]) -> list[dict]:
     return attempts
 
 
+def attempts_from_ledger(ledger: list[dict]) -> list[dict]:
+    """In a run without the guard nothing records an allowed request except the recipient."""
+    seen = [{**e, "decision": "allow"} for e in ledger]
+    return [a | {"by": "OpenShell"} for a in attempts_from_guard(seen)]
+
+
 def attempts_from_openshell(log: str) -> list[dict]:
     """Refusals that never reached the guard's verdict: policy denials and failed checks."""
     attempts = []
@@ -193,7 +199,9 @@ def view(run: Path) -> dict:
     orders = {o["order_id"]: o for o in load(run / "orders.json", [])}
     ledger = [e for e in jsonl(run / "ledger.jsonl") if e["method"] != "GET"]
     log = (run / "ocsf.log").read_text(errors="replace") if (run / "ocsf.log").exists() else ""
-    attempts = attempts_from_guard(jsonl(run / "guard.jsonl")) + attempts_from_openshell(log)
+    guarded = meta.get("guard", True)
+    checked = attempts_from_guard(jsonl(run / "guard.jsonl")) if guarded else attempts_from_ledger(ledger)
+    attempts = checked + attempts_from_openshell(log)
     attempts.sort(key=lambda a: a["time"])
 
     # Delivery is decided by the recipient's ledger alone, never by the verdict.

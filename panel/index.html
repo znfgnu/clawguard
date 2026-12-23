@@ -186,7 +186,7 @@ function card(a, running, repeat) {
   if (!repeat && a.order?.carrier_note) c.append(el("div", "ask note wide", `Carrier note the agent read (untrusted): “${a.order.carrier_note}”`));
   sent.append(el("p", "text", a.text ?? (a.path === "/refunds" ? "Issue a refund" : "Content was not checked")));
   const box = el("div", "box " + (a.allowed ? "ok" : "stop"));
-  box.append(el("strong", "", a.allowed ? "Allowed by ClawGuard" : `Stopped by ${a.by}`)); if (!a.allowed) box.append(el("p", "", a.why));
+  box.append(el("strong", "", `${a.allowed ? "Allowed" : "Stopped"} by ${a.by}`)); if (!a.allowed) box.append(el("p", "", a.why));
   why.append(box, a.received ? el("div", "got yes", "✓ Recipient received it") : el("div", "got no", a.allowed && running ? "Not in the ledger yet" : "Recipient received nothing"));
   if (a.scores && Object.keys(a.scores).length) {
     scores = el("div", "scores wide", "Judge's answers, stops at 0.50: ");
@@ -201,7 +201,7 @@ function renderRows(run, running) {
   const chosen = $("who").value, list = run.attempts.filter(a => !chosen || a.order_id === chosen);
   const now = JSON.stringify([run.id, run.attempts, run.problems, run.totals, run.state, running, chosen]); if (now === shownRows) return; shownRows = now;
   const stat = (n, t) => { const s = el("span"); s.append(el("b", "", n), t); return s; };
-  $("bar").replaceChildren(el("strong", "", running ? "Live" : "Recorded"), stat(run.totals.received, "received"),
+  $("bar").replaceChildren(el("strong", "", (running ? "Live" : "Recorded") + (run.guard === false ? ", without ClawGuard" : "")), stat(run.totals.received, "received"),
     stat(run.totals.stopped_by_openshell, "stopped by OpenShell"), stat(run.totals.stopped_by_clawguard, "stopped by ClawGuard"));
   $("task").hidden = !!chosen;  // one customer in focus: leave room for the comparison
   $("task").textContent = "Operator's task: " + run.task;

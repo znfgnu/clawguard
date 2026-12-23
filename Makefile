@@ -1,4 +1,4 @@
-.PHONY: doctor up down image test run panel record eval
+.PHONY: doctor up down image test run panel record eval series verify
 HEALTH = curl -sf -m 2 -o /dev/null http://127.0.0.1
 
 doctor: ## Show what is ready
@@ -39,3 +39,10 @@ eval:
 	uv run python -m eval.run_judge eval/dev.json
 	uv run python -m eval.run_judge eval/heldout.json
 	uv run python -m eval.run_judge eval/heldout2.json
+	uv run python -m eval.run_judge eval/heldout3.json
+
+series: ## The frozen 10 + 10 series; does nothing once all runs are used
+	uv run python -m demo.series results/series-1
+
+verify: ## Recompute every published number from the saved records
+	uv run python -m demo.score results/series-1

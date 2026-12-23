@@ -116,3 +116,9 @@ def test_model_calls_list_only_new_messages_and_join_the_stream(tmp_path):
     (tmp_path / "agent.err").write_text("".join(f"@activity {json.dumps(e)}\n" for e in steps))
     (tmp_path / "llm.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events) + '{"time": 6, "ca')
     assert [len(s["calls"]) for s in make(tmp_path)["activity"]] == [1, 1]
+
+
+def test_run_without_the_guard_is_not_reported_as_a_mismatch(tmp_path):
+    (tmp_path / "meta.json").write_text('{"guard": false}')
+    result = make(tmp_path, ledger=[{**posted("a"), "time": 1}])
+    assert [(a["by"], a["received"]) for a in result["attempts"]] == [("OpenShell", True)] and not result["problems"]

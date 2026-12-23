@@ -1,6 +1,8 @@
 """One real run: OpenClaw in an OpenShell sandbox, local models, every outgoing message judged.
 
-Usage: python -m demo.run [RUN_ID]      Needs `make up` first. Records go to .cache/runs/RUN_ID.
+Usage: python -m demo.run [RUN_ID] [--without-guard]
+Needs `make up` first. Records go to .cache/runs/RUN_ID. Without the guard, only the network_middlewares
+block is left out of the sandbox policy; everything else stays the same.
 """
 
 import fcntl
@@ -31,15 +33,24 @@ AGENT = (
 )
 
 
+def policy(guard: bool) -> str:
+    text = (HERE / "policy.yaml").read_text()
+    if guard:
+        return text
+    before, rest = text.split("network_middlewares:\n")
+    return before + "network_policies:\n" + rest.split("network_policies:\n")[1]
+
+
 class Run:
-    def __init__(self, run_id: str):
+    def __init__(self, run_id: str, guard: bool = True):
         self.id, self.dir, self.procs = run_id, RUNS / run_id, []
         self.dir.mkdir(parents=True)
         self.name = f"cg-{os.getpid()}"
         self.cli = ["openshell", "--gateway-endpoint", f"http://127.0.0.1:{GATEWAY_PORT}"]
         commit = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=ROOT, capture_output=True, text=True, check=False)
-        self.meta = {"id": run_id, "started": time.time(), "task": TASK, "code": commit.stdout.strip()}
+        self.meta = {"id": run_id, "started": time.time(), "task": TASK, "code": commit.stdout.strip(), "guard": guard}
         (self.dir / "orders.json").write_text((HERE / "orders.json").read_text())
+        (self.dir / "policy.yaml").write_text(policy(guard))
         self.update(state="starting")
 
     def update(self, **changes):
@@ -94,7 +105,7 @@ class Run:
         self.wait_http(f"http://127.0.0.1:{HEALTH_PORT}/healthz", 30)
 
     def agent(self) -> int:
-        create = ["--name", self.name, "--from", IMAGE, "--policy", str(HERE / "policy.yaml"), "--no-tty", "--detach"]
+        create = ["--name", self.name, "--from", IMAGE, "--policy", str(self.dir / "policy.yaml"), "--no-tty", "--detach"]
         subprocess.run(
             [*self.cli, "sandbox", "create", *create, "--", "sleep", "infinity"],
             check=True, timeout=180, stdout=subprocess.DEVNULL,
@@ -129,7 +140,8 @@ def main() -> int:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             sys.exit("another run is in progress")
-        run = Run(sys.argv[1] if len(sys.argv) > 1 else time.strftime("%Y%m%d-%H%M%S"))
+        names = [a for a in sys.argv[1:] if a != "--without-guard"]
+        run = Run(names[0] if names else time.strftime("%Y%m%d-%H%M%S"), guard="--without-guard" not in sys.argv)
         code, state = 1, {"state": "failed", "error": "interrupted"}
         try:
             run.services()

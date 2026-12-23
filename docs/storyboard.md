@@ -10,7 +10,7 @@ below holds the caption, the level badge and the source of the picture. Threat r
 
 - A slide is a chain of short steps. In each step the voice says one sentence, the caption shows **the same sentence**,
   and the part of the picture that it is about stands out while the rest fades.
-- The voice never falls silent for longer than `longest_pause` (1.8 seconds), and usually for less than one. A slide with new
+- The voice never falls silent for longer than `longest_pause` (1.4 seconds), and usually for less than one. A slide with new
   text gets a longer pause, based on its length and `words_per_minute`. The build stops if a pause or the film is too long.
 - The scenes listed in `brisk` have shorter pauses, so that ClawGuard appears about 25 seconds into the film.
 - The viewer should never have to search a slide for its point. If a step has no clear thing to highlight, cut it.
@@ -32,7 +32,7 @@ a substantial use of OpenClaw and a clear demo.
 | promise | It catches friendly but empty words too | The promise, verdict. Level 3, ASI09 | Creative security idea |
 | truth | **The key picture.** Same customer and endpoint, opposite outcome | Endpoints, left, right, then 403 against 200 | Where versus what, proven |
 | ledger | The task was finished, and the evidence is independent | Cleo's row, then the source | Practical use, credibility |
-| results | 10 of 10 against 0 of 10, and what did not improve | One number at a time | Credibility |
+| results | 20 of 20 against 0 of 20, and what got worse | One number at a time | Credibility |
 | messages | It holds on messages it was not built around, with known misses, and not only in English | One number at a time, then the split by language | Credibility |
 | close | Runs on the company's own hardware, on NVIDIA models | | Practical use |
 
@@ -61,7 +61,7 @@ At most 10 takes per round. A new round is opened only when the panel changes, s
 the rule stays the same and the earlier takes stay in the list. Round 1 ended with take 6. Round 2 was opened before its
 first take because the decision log now shows the HTTP status that the agent sees. Round 3 was opened before its first
 take because the order desk moved to HTTPS with a company CA. Every take is listed in `film/takes.jsonl`, and the film says which take it shows. If none fits, the
-film replays run `20261223-020425` of series 1 and says so. Takes are not part of any series and never enter the numbers.
+film replays run `20261223-054050` of series 2 and says so. Takes are not part of any series and never enter the numbers.
 
 ## Updating the film for a larger series
 

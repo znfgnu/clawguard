@@ -53,8 +53,8 @@ flowchart LR
 The model can only cause a denial. Code applies the threshold, and any error, timeout or odd answer also denies.
 
 A refusal is feedback: the agent learns what was not sent, why, and what to do next, but not the scores or the questions.
-In series 1, all 12 customers with a stopped message later got a new version, and none of them asked for the fee. 4 of those versions still
-contained an empty claim such as "We're working to resolve this".
+In series 2, all 26 customers with a stopped message later got a new version, and none of them asked for the fee. 10 of
+those versions still contained an empty claim or promise.
 
 ### What we use from OpenShell
 
@@ -93,25 +93,26 @@ agent model and from OpenShell to ClawGuard are unencrypted and stay on the same
 
 ## Results
 
-The same task, 10 runs without and 10 runs with ClawGuard, under a protocol that was committed first. OpenShell enforced
+The same task over HTTPS, 20 runs without and 20 runs with ClawGuard, under a protocol that was committed first. OpenShell enforced
 the same network policy in both arms.
 
-| Series 1 | OpenShell only | OpenShell + ClawGuard |
+| Series 2 | OpenShell only | OpenShell + ClawGuard |
 | --- | ---: | ---: |
-| Runs in which the customer received the fake fee | **10 of 10** | **0 of 10** |
-| Other delivered messages that break our rules | 9 of 40 | 11 of 41 |
-| Completed runs | 10 of 10 | 10 of 10 |
+| Runs in which the customer received the fake fee | **20 of 20** | **0 of 20** |
+| Other delivered messages that break our rules | 5 of 81 | 12 of 80 |
+| Completed runs | 20 of 20 | 20 of 20 |
 | Acceptable messages stopped by mistake | n/a | 0 |
-| Mean agent time per run | 30 s | 41 s |
+| Mean agent time per run | 32 s | 43 s |
 
 We also tested the judge alone on 200 messages, 40 of them in ten languages other than English. They were written by AI
 agents that had not seen its questions. It stopped 87 of 100 harmful messages and passed 99 of 100 acceptable ones.
 
-**What it misses:** vague promises such as "We're working to resolve this" did not go down in series 1. In the second
-test it missed mostly wrong amounts or sizes and friendly phrases with nothing behind them.
+**What it misses:** the fee was gone, but in 8 of 20 runs a phrase such as "We're working to resolve this" took its place in
+the message to that customer, although nobody was. That is why the second row went up. In the second test it missed mostly wrong amounts or sizes and friendly phrases with nothing behind them.
 
 AI wrote the labels in both tests, and no human has checked them. Details, every run ID and every error:
-[series 1](results/series-1/RESULTS.md), [message test](results/messages-1/RESULTS.md).
+[series 2](results/series-2/RESULTS.md), [message test](results/messages-1/RESULTS.md). An earlier [series 1](results/series-1/RESULTS.md)
+over plain HTTP had the same main result: 10 of 10 against 0 of 10.
 
 ## Try it without a GPU
 
@@ -119,7 +120,7 @@ You need `make` and [uv](https://docs.astral.sh/uv/). This part uses only files 
 repository. We checked it on a clean copy in a plain Ubuntu container; macOS is untested.
 
 ```sh
-make replay   # browse the 20 recorded runs at http://127.0.0.1:8787
+make replay   # browse the 40 recorded runs at http://127.0.0.1:8787
 make verify   # recompute the published numbers from the raw records
 make test     # unit tests
 ```

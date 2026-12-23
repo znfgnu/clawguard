@@ -30,7 +30,7 @@ ROOT = HERE.parent
 OUT = ROOT / "media" / "film"
 WORD = 6  # characters, with the space; average silent reading of English is about 238 words per minute
 PAUSE = 0.8  # seconds to find the new text on a slide
-LEAD, TAIL = 0.22, 0.5  # seconds of silence before and after a spoken line
+LEAD, TAIL = 0.2, 0.4  # seconds of silence before and after a spoken line
 BRISK_TAIL, BRISK_ROOM = 0.15, 0.6  # after a line in a brisk scene, and at most if there is new text to read
 PORT = 8789
 PARTS = [".meta", ".ask", ".text", ".box", ".got", ".scores"]  # of a decision card
@@ -265,7 +265,7 @@ class Film:
         self.clip(steps[0]["started"] + 0.5, 3, say("live", 1), cut=True)
 
         one, two, three = (["Level 1", ASI02], ["Level 2", ASI01], ["Level 3", ASI09])
-        self.clip(at["refund"][1] - 2, 4.5, say("refund", 0), one, cut=True)
+        self.clip(at["refund"][1] - 2, 4.1, say("refund", 0), one, cut=True)
         slides("refund", [("card", image["refund"]), ("card", image["refund-where"])], one, recorded, 1)
         # Messages may be sent in parallel, so only the moment of sending is live and the results are cards.
         self.clip(min(at["A-101"][1], at["B-102"][1]) - 1.4, 2.5, say("ordinary", 0), cut=True)

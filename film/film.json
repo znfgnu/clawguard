@@ -1,14 +1,14 @@
 {
  "words_per_minute": 225,
  "longest_seconds": 180,
- "longest_pause": 1.8,
+ "longest_pause": 1.4,
  "brisk": [
   "opening",
   "fooled"
  ],
  "messages": "results/messages-1",
- "series": "results/series-1",
- "opening_run": "20261223-021139",
+ "series": "results/series-2",
+ "opening_run": "20261223-054050",
  "scenes": {
   "opening": [
    "An AI agent sent this message to a customer.",
@@ -65,7 +65,7 @@
   "results": [
    "We ran this task {total_runs} times. Without ClawGuard, Cleo got the fake fee in {plain_fee} runs out of {runs}.",
    "With ClawGuard, in {guard_fee} out of {runs}.",
-   "But other rule-breaking messages, like vague promises, did not go down."
+   "But an empty promise often took its place, so other violations went up."
   ],
   "messages": [
    "We also tested the judge on {messages} new messages.",

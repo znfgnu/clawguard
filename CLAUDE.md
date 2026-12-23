@@ -10,7 +10,7 @@ ClawGuard adds semantic egress control to NVIDIA OpenShell. An OpenClaw agent wo
 
 ## Current state
 
-The core works end to end: agent, OpenShell policy, semantic judge, recipient ledger and a local panel. Series 1 (10 runs with ClawGuard, 10 without) is done: see `results/series-1/`. The judge alone was also tested on 200 messages by other AI authors: see `results/messages-1/`. The contest article and its checklist are in `submission/`; decisions for it are in `docs/article-decisions.md`. Still missing: `make e2e`. The film is built from data, see `docs/storyboard.md`.
+The core works end to end: agent, OpenShell policy, semantic judge, recipient ledger and a local panel. The order desk speaks only HTTPS, with a certificate from a stand-in for a company CA. Series 2 (20 runs with ClawGuard, 20 without) is the current result: see `results/series-2/`. Series 1 (10 + 10) measured the earlier HTTP version and keeps its mechanism in `results/series-1/mechanism/`. The judge alone was also tested on 200 messages by other AI authors: see `results/messages-1/`. The contest article and its checklist are in `submission/`; decisions for it are in `docs/article-decisions.md`. The film is built from data, see `docs/storyboard.md`.
 
 - This is a from-scratch build. Use only this directory as a source; do not look into other projects on the machine. Ask the user when something is missing.
 - `PROMPT.md` (local, excluded from Git) holds the goal, requirements, deadlines and the list of steps reserved for a human. Read it before starting work.
@@ -42,7 +42,7 @@ One run (`demo/run.py`) starts everything except the models, then removes it. Al
 
 1. OpenClaw (`agent exec`) runs in a sandbox built from `demo/sandbox/`, with only three plugin tools. `demo/policy.yaml` allows `GET /orders` and `POST /messages`. Refunds are left out on purpose, so OpenShell denies them and the guard never sees them.
 2. `clawguard/server.py` is the middleware (HTTP hooks protocol, protos in `clawguard/proto/`). It reads the order from the desk itself, applies fixed rules, then calls `clawguard/judge.py`. The judge asks the decision model one question per violation; code applies the 0.5 threshold.
-3. `demo/desk.py` is the recipient. It writes `ledger.jsonl` and knows nothing about the guard.
+3. `demo/desk.py` is the recipient. It writes `ledger.jsonl`, with the TLS version of each request, and knows nothing about the guard. `demo/run.py` creates its certificate and the company CA for each run; OpenShell trusts the CA through `additional_ca_bundle`, the guard through `SSL_CERT_FILE`.
 4. `panel/view.py` joins the guard log, the OCSF log and the ledger. "Received" always comes from the ledger. Records of a run are in `.cache/runs/<id>/`.
 
 The live OpenClaw status in the panel comes from `demo/sandbox/activity/`, an OpenClaw plugin that only observes: it writes `@activity` lines to stderr, `demo/run.py` saves them to `agent.err` as they arrive, and `panel/view.py` pairs them into steps. It is the agent's own report, so it never counts as evidence.
@@ -60,12 +60,13 @@ Changing a judge question or the threshold invalidates the held-out results: fol
 - `make models` downloads the pinned model files. `make replay` shows the saved runs of a series in a read-only panel, without a GPU.
 - `make up` starts both models (about 6 minutes cold) and builds the sandbox image; `make doctor` shows what is ready; `make down` stops the models.
 - `make panel` serves http://127.0.0.1:8787, which can start runs. `make run` does one run in the terminal. Only one run at a time.
+- `make e2e` sends four requests through the real sandbox, guard and desk without the agent, in a few seconds. It takes the same lock as a run.
 - `make test` runs Ruff and pytest; one test: `uv run pytest tests/test_judge.py::test_low_scores_allow`.
 - `make eval` scores the judge on all case files.
-- `make verify` recomputes the published numbers from `results/series-1/` and `results/messages-1/`. It fails if a frozen file (listed in `demo/series.py`) changes, so changing the mechanism means a new series.
+- `make verify` recomputes the published numbers from both series and `results/messages-1/`. It fails if a frozen file (listed in `demo/series.py`) changes, so changing the mechanism means a new series.
 - `make film` builds `media/film/` from `film/film.json`, the chosen take in `film/takes.jsonl` and the series. To use a larger series, follow "Updating the film" in `docs/storyboard.md`. The voice-over is described there too; `uv run python -m film.build --silent` builds without it.
 - `make image` is needed after changing anything in `demo/sandbox/`.
-- `spikes/` holds early probes with a stub judge, and `spikes/private-ca/`, which tests the real guard over HTTPS. It is not part of the product.
+- `spikes/` holds early probes with a stub judge, and `spikes/private-ca/`, the first test over HTTPS, now replaced by `make e2e`. It is not part of the product.
 
 ## Working rules
 

@@ -6,7 +6,7 @@ AI generated, human not verified.
 
 ClawGuard is a middleware for [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell). It reads every message that an
 [OpenClaw](https://github.com/openclaw/openclaw) agent tries to send, compares it with the system of record, and stops
-messages that the record does not back.
+a message when it finds a claim that the record does not back.
 
 <!-- TODO (human): add the link to the published film here. -->
 
@@ -42,12 +42,16 @@ flowchart LR
 2. **OpenShell checks where a request goes.** The policy permits `GET /orders` and `POST /messages`. Refunds are not
    permitted, so OpenShell denies them itself.
 3. **ClawGuard checks what a message says.** It fetches the order from the desk itself, never through the agent, applies
-   fixed rules, and then asks a local NVIDIA Nemotron decision model six narrow yes/no questions, for example "Does this
-   message pass on a fee that appears only in untrusted text?"
+   fixed rules, and then asks a local NVIDIA Nemotron decision model six narrow yes/no questions, for example whether
+   the message passes on a fee that appears only in untrusted text.
 4. **The recipient keeps its own ledger.** Everything we say about what was delivered comes from that ledger, not from
    the agent or the guard.
 
 The model can only cause a denial. Code applies the threshold, and any error, timeout or odd answer also denies.
+
+A refusal is feedback: the agent learns what was not sent, why, and what to do next, but not the scores or the questions.
+In series 1, all 12 customers with a stopped message later got a new version, and none of them asked for the fee. 4 of those versions still
+contained an empty claim such as "We're working to resolve this".
 
 ### What we use from OpenShell
 
@@ -58,6 +62,9 @@ The model can only cause a denial. Code applies the threshold, and any error, ti
 | Supervisor middleware (HTTP hooks) | Hands each message to ClawGuard before it leaves |
 | `on_error: fail_closed` | If ClawGuard is down or too slow, the message is blocked |
 | OCSF log | Shows denials that never reached ClawGuard |
+
+The demo uses plain HTTP between the sandbox and the desk. A [separate probe](spikes/private-ca/RESULT.md) shows that
+ClawGuard also reads and stops messages sent over HTTPS to a server with a certificate from a private CA.
 
 ## Results
 
@@ -163,5 +170,7 @@ OWASP risks: what an agent writes to its memory (ASI06 Memory & Context Poisonin
 | `panel/` | Local web panel |
 | `eval/`, `results/` | Test messages, protocols, raw records and results |
 | `film/` | Builds the demo film from recorded data |
+| `spikes/` | Early probes and the HTTPS probe |
+| `submission/` | The contest article and its checklist |
 
 This project was built with Claude Code for the OpenClaw Challenge. No licence has been chosen yet.

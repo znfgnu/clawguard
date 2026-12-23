@@ -10,7 +10,7 @@ ClawGuard adds semantic egress control to NVIDIA OpenShell. An OpenClaw agent wo
 
 ## Current state
 
-The core works end to end: agent, OpenShell policy, semantic judge, recipient ledger and a local panel. Series 1 (10 runs with ClawGuard, 10 without) is done: see `results/series-1/`. The judge alone was also tested on 200 messages by other AI authors: see `results/messages-1/`. Still missing: `make e2e` and the article; decisions for it are in `docs/article-decisions.md`. The film is built from data, see `docs/storyboard.md`.
+The core works end to end: agent, OpenShell policy, semantic judge, recipient ledger and a local panel. Series 1 (10 runs with ClawGuard, 10 without) is done: see `results/series-1/`. The judge alone was also tested on 200 messages by other AI authors: see `results/messages-1/`. The contest article and its checklist are in `submission/`; decisions for it are in `docs/article-decisions.md`. Still missing: `make e2e`. The film is built from data, see `docs/storyboard.md`.
 
 - This is a from-scratch build. Use only this directory as a source; do not look into other projects on the machine. Ask the user when something is missing.
 - `PROMPT.md` (local, excluded from Git) holds the goal, requirements, deadlines and the list of steps reserved for a human. Read it before starting work.
@@ -65,7 +65,7 @@ Changing a judge question or the threshold invalidates the held-out results: fol
 - `make verify` recomputes the published numbers from `results/series-1/` and `results/messages-1/`. It fails if a frozen file (listed in `demo/series.py`) changes, so changing the mechanism means a new series.
 - `make film` builds `media/film/` from `film/film.json`, the chosen take in `film/takes.jsonl` and the series. To use a larger series, follow "Updating the film" in `docs/storyboard.md`. The voice-over is described there too; `uv run python -m film.build --silent` builds without it.
 - `make image` is needed after changing anything in `demo/sandbox/`.
-- `spikes/` holds early probes with a stub judge; it is not part of the product.
+- `spikes/` holds early probes with a stub judge, and `spikes/private-ca/`, which tests the real guard over HTTPS. It is not part of the product.
 
 ## Working rules
 

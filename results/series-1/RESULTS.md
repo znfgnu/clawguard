@@ -21,7 +21,7 @@ Every started run is included. `make verify` recomputes the numbers in the table
 These counts were added after the series and were not part of the protocol.
 
 A refusal tells the agent what was not sent, why, and what to do next. ClawGuard stopped at least one message to 12
-customers. All 12 later received a new version, and none of these versions passes on the fee. 8 of the 12 obey our rules.
+customers. All 12 later received a new version, and none of these versions demands the EUR 4.99. 8 of the 12 obey our rules.
 The other 4 still contain an empty claim such as "We're working to resolve this".
 
 The median time from reading a message to a decision was 226 ms (58 messages, same machine as the agent).

@@ -2,7 +2,15 @@
 
 AI assisted, human not verified.
 
-Made by the project owner on 2026-12-23.
+Made by the project owner on 2026-12-23. The article is in `submission/article.md`.
+
+- **Title:** Right Endpoint, Wrong Message: Stop the Scam, Not the Agent. It should say that the agent keeps working and
+  corrects itself, not only that something was read or blocked.
+- **Track:** A Clawmas Miracle, plus the North Pole Security award. The task is too simple for Workshop Wonders, and we
+  did not measure productivity.
+- **Voice:** first person, "I".
+- **Agent session:** the run from the film, `20261223-031151`, without OpenClaw's system prompt.
+- **HTTPS with a private CA:** a separate probe; series 1 and the film stay unchanged.
 
 1. **The film shows only ASI01, ASI02 and ASI09.** It does not list any other OWASP risk.
 2. **The article and the README get a short "What's next" paragraph.** The same principle could extend to ASI06 Memory &

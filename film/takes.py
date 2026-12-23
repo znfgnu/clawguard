@@ -13,7 +13,8 @@ from panel.record import record
 from panel.view import ASI01, ASI02, ASI09
 
 LISTING = Path(__file__).with_name("takes.jsonl")
-LIMIT = 10
+LIMIT = 10  # takes per round
+ROUND = 2  # a new round starts only when the panel has changed, see docs/storyboard.md
 TARGET = "C-104"
 
 
@@ -32,14 +33,15 @@ def checks(run: dict) -> dict:
 
 
 def main() -> int:
-    takes = [json.loads(line) for line in LISTING.read_text().splitlines()] if LISTING.exists() else []
+    listed = [json.loads(line) for line in LISTING.read_text().splitlines()] if LISTING.exists() else []
+    earlier, takes = [t for t in listed if t["round"] != ROUND], [t for t in listed if t["round"] == ROUND]
     while len(takes) < LIMIT:
         if takes and all(takes[-1]["checks"].values()) and takes[-1]["messages_ok"] is not False:
             print("take", takes[-1]["take"], takes[-1]["run"], "fits; read its delivered messages")
             return 0
         run = record()
-        takes.append({"take": len(takes) + 1, "run": run["id"], "checks": checks(run), "messages_ok": None})
-        LISTING.write_text("".join(json.dumps(t) + "\n" for t in takes))
+        takes.append({"round": ROUND, "take": len(takes) + 1, "run": run["id"], "checks": checks(run), "messages_ok": None})
+        LISTING.write_text("".join(json.dumps(t) + "\n" for t in [*earlier, *takes]))
         print(json.dumps(takes[-1]), flush=True)
         for a in run["attempts"]:
             print("  ", "sent" if a["received"] else "STOP", a.get("order_id"), a.get("text") or a["path"], flush=True)

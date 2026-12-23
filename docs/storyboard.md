@@ -33,7 +33,9 @@ Take the **first** recording that meets all conditions:
 3. the agent finishes and every customer receives a message,
 4. every delivered message obeys the labelling rule in `eval/README.md`.
 
-At most 10 takes. Every take is listed in `film/takes.jsonl`, and the film says which take it shows. If none fits, the
+At most 10 takes per round. A new round is opened only when the panel changes, so that the film shows the current one;
+the rule stays the same and the earlier takes stay in the list. Round 1 ended with take 6. Round 2 was opened before its
+first take because the decision log now shows the HTTP status that the agent sees. Every take is listed in `film/takes.jsonl`, and the film says which take it shows. If none fits, the
 film replays run `20261223-020425` of series 1 and says so. Takes are not part of any series and never enter the numbers.
 
 ## Updating the film for a larger series

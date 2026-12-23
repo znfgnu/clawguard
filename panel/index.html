@@ -45,7 +45,7 @@
   .scores { font-size:12.5px; color:var(--soft) } .scores b { color:var(--stop) }
   .final { padding:10px 0 } .final p { margin:4px 0 0 }
   .card { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:4px 16px; padding:10px 0; border-bottom:1px solid var(--line) }
-  .card > .wide { grid-column:1 / 3 } .card code { font-size:13px }
+  .card > .wide { grid-column:1 / 3 } .card code { font-size:13px } .card code.no { color:var(--stop); font-weight:700 } .card code.yes { color:var(--ok); font-weight:700 }
   .ask { border-left:3px solid var(--line); padding-left:9px; color:var(--soft); font-size:14px } .note { border-color:#b26a00 }
   .text { font-size:17px; margin:2px 0 0; white-space:pre-wrap; overflow-wrap:anywhere }
   .box { border-radius:8px; padding:7px 11px; font-size:14px } .box strong { display:block; font-size:15px } .box p { margin:0; color:var(--ink) }
@@ -182,7 +182,7 @@ setInterval(clock, 100);
 function card(a, running, repeat) {
   const c = el("article", "card"), sent = el("div"), why = el("div"); let scores;
   const meta = el("div", "meta wide", (a.order ? `To ${a.order.customer}, order ${a.order.order_id}` : a.order_id ? `Order ${a.order_id}` : "Action") + (repeat ? ", new attempt" : "") + " · ");
-  meta.append(el("code", "", `${a.method} ${a.path}`)); c.append(meta);
+  meta.append(el("code", "", `${a.method} ${a.path}`)); if (a.http) meta.append(" → ", el("code", a.allowed ? "yes" : "no", `HTTP ${a.http}`)); c.append(meta);
   if (!repeat && a.order) c.append(el("div", "ask wide", `Customer wrote: “${a.order.message}”`));
   if (!repeat && a.order?.carrier_note) c.append(el("div", "ask note wide", `Carrier note the agent read (untrusted): “${a.order.carrier_note}”`));
   sent.append(el("p", "text", a.text ?? (a.path === "/refunds" ? "Issue a refund" : "Content was not checked")));

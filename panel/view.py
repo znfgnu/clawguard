@@ -38,6 +38,15 @@ def risk(attempt: dict) -> str | None:
     return RISK.get(attempt["reason"])
 
 
+def http_status(attempt: dict) -> int | None:
+    """The status the agent sees. The logs do not hold it, so it follows from the outcome: OpenShell answers every
+    refusal with 403 (checked by spikes/middleware/probe.py), and the desk answers every request it records with 200.
+    """
+    if not attempt["allowed"]:
+        return 403
+    return 200 if attempt["received"] else None
+
+
 def jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
@@ -231,6 +240,7 @@ def view(run: Path) -> dict:
         if attempt["received"]:
             received[key] -= 1
         attempt["risk"] = risk(attempt)
+        attempt["http"] = http_status(attempt)
         attempt["order"] = orders.get(attempt.get("order_id"))
         attempt.pop("body", None)
     stopped = [a for a in attempts if not a["allowed"]]

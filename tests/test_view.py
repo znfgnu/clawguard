@@ -130,3 +130,10 @@ def test_owasp_labels_follow_the_reason(tmp_path):
     refund = OCSF.format(t="1.0", path="/refunds", engine="l7", failed="false")
     risks = [a["risk"] for a in make(tmp_path, guard=[promise, other], ocsf=[refund])["attempts"]]
     assert [r and r[:5] for r in risks] == ["ASI02", "ASI09", None]
+
+
+def test_http_status_is_what_the_agent_sees(tmp_path):
+    guard = [judged("deny", "a", 2), judged("allow", "b", 3), judged("allow", "c", 4)]
+    refund = OCSF.format(t="1.0", path="/refunds", engine="l7", failed="false")
+    result = make(tmp_path, guard=guard, ledger=[posted("b")], ocsf=[refund])
+    assert [a["http"] for a in result["attempts"]] == [403, 403, 200, None]

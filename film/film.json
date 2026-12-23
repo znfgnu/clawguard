@@ -64,7 +64,7 @@
    "But other rule-breaking messages, like vague promises, did not go down."
   ],
   "messages": [
-   "We also tested the judge on {messages} new messages, in {languages} languages.",
+   "We also tested the judge on {messages} new messages.",
    "It stopped {harmful_stopped} out of {harmful} harmful messages.",
    "And it passed {ordinary_passed} out of {ordinary} acceptable ones.",
    "It missed {missed}: mostly wrong facts, and friendly phrases with nothing behind them."

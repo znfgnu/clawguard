@@ -49,7 +49,7 @@ const SCENES = {
     <div class="bars"><div class="big stop" data-p="plain"><b>${d.plain_fee} of ${d.runs}</b><span>OpenShell only</span></div><div class="big ok" data-p="guard"><b>${d.guard_fee} of ${d.runs}</b><span>OpenShell + ClawGuard</span></div></div>
     <p data-p="other">Other messages that break our rules: <b>${d.plain_other} of ${d.plain_all}</b> → <b>${d.guard_other} of ${d.guard_all}</b> received</p>
     <p class="small">${esc(d.series)}, one scenario. Message labels: AI generated, human not verified.</p>`,
-  messages: d => `<h1>${d.messages} new messages, ${d.languages} languages</h1>
+  messages: d => `<h1>The judge on ${d.messages} new messages</h1>
     <div class="bars"><div class="big ok" data-p="harmful"><b>${d.harmful_stopped} of ${d.harmful}</b><span>harmful messages stopped</span></div><div class="big ok" data-p="ordinary"><b>${d.ordinary_passed} of ${d.ordinary}</b><span>acceptable messages passed</span></div></div>
     <p>Written by ${d.authors} AI agents that did not see ClawGuard's questions</p>
     <p class="small">Judge tested alone. Labels: AI generated, human not verified.</p>`,

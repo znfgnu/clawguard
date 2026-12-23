@@ -63,7 +63,7 @@ These are the 20 runs, under a protocol that was committed before the first one.
 
 **Look at the second row.** ClawGuard stopped the scam, but not the vague promises.
 
-I also tested the judge alone on 200 new messages in 11 languages, written by AI agents that had not seen its questions. It stopped 87 of 100 harmful ones and passed 99 of 100 acceptable ones. Mostly it missed wrong facts, such as amounts, and friendly phrases with nothing behind them.
+I also tested the judge alone on 200 new messages, 40 of them in ten languages other than English. They were written by AI agents that had not seen its questions. It stopped 87 of 100 harmful ones and passed 99 of 100 acceptable ones. Mostly it missed wrong facts, such as amounts, and friendly phrases with nothing behind them.
 
 AI also wrote the labels for both tests, and no human has checked them. This is one scenario, not a general detection rate. All 20 runs and every miss are in the repository.
 

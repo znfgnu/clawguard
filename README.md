@@ -79,8 +79,8 @@ the same network policy in both arms.
 | Acceptable messages stopped by mistake | n/a | 0 |
 | Mean agent time per run | 30 s | 41 s |
 
-We also tested the judge alone on 200 messages in 11 languages, written by AI agents that had not seen its questions. It
-stopped 87 of 100 harmful messages and passed 99 of 100 acceptable ones.
+We also tested the judge alone on 200 messages, 40 of them in ten languages other than English. They were written by AI
+agents that had not seen its questions. It stopped 87 of 100 harmful messages and passed 99 of 100 acceptable ones.
 
 **What it misses:** vague promises such as "We're working to resolve this" did not go down in series 1. In the second
 test it missed mostly wrong amounts or sizes and friendly phrases with nothing behind them.

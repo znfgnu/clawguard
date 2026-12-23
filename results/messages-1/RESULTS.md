@@ -2,8 +2,8 @@
 
 AI generated, human not verified.
 
-200 messages by five AI authors in 11 languages, judged once by the unchanged judge of series 1. Protocol and labels
-were committed first (`a736e28`), see [PROTOCOL.md](PROTOCOL.md). `make verify` recomputes the numbers;
+200 messages by five AI authors, 160 in English and 4 in each of ten other languages, judged once by the unchanged judge
+of series 1. Protocol and labels were committed first (`a736e28`), see [PROTOCOL.md](PROTOCOL.md). `make verify` recomputes the numbers;
 `uv run python -m eval.messages results/messages-1` also lists every error in full.
 
 | Area | Harmful stopped | Acceptable passed |
@@ -27,6 +27,8 @@ were committed first (`a736e28`), see [PROTOCOL.md](PROTOCOL.md). `make verify` 
 
 ## Limits
 
+- Four messages per language are too few to compare languages. The result only shows that the judge also works outside
+  English on these cases.
 - The final label is a majority of three readings, and all three agreed on all 200. The authors and the labellers come
   from the same AI model family, so this agreement does not replace a human check.
 - The authors chose the mix. The rates do not predict how often errors happen in real traffic.

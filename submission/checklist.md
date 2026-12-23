@@ -20,7 +20,7 @@ as a draft, and the OpenShell survey must be sent. Only the first entry counts.
 ## 2. Upload the film to YouTube
 
 - [x] `media/film/clawguard.mp4`, visibility "Unlisted", embedding allowed. Start early, because HD takes time to process.
-- [ ] English subtitles from `media/film/clawguard.srt`, thumbnail from `media/film/thumbnail.png`.
+- [x] English subtitles from `media/film/clawguard.srt`, thumbnail from `media/film/thumbnail.png`.
 - [x] Replace `VIDEO_EMBED` in the article with `{% embed LINK %}`, and the comment at the top of `README.md` with the link.
 
 ## 3. Upload the agent session to DEV

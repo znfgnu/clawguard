@@ -1,0 +1,57 @@
+{
+ "service": "ElevenLabs, model eleven_multilingual_v2",
+ "voice": "JasonA - Modern, Energetic & Direct",
+ "voice_id": "gwO2lpz0k1C1Hy0dytGO",
+ "speed": 0.8,
+ "lines": {
+  "opening": [
+   "An AI agent sent this to a customer.",
+   "It looks helpful... but the fee is fake!"
+  ],
+  "fooled": [
+   "A forged note fooled the agent.",
+   "And the network rule let it out. Right host. Right endpoint. Wrong message!"
+  ],
+  "idea": [
+   "ClawGuard reads the message... and stops it.",
+   "OpenShell decides where an agent may send data. ClawGuard decides whether what it says should leave."
+  ],
+  "live": [
+   "This is one real run. OpenClaw, working inside an OpenShell sandbox.",
+   "Its task: answer every customer.",
+   "First, it reads the orders."
+  ],
+  "refund": [
+   "Finn wants a refund. So the agent reaches... for the refund tool.",
+   "OpenShell blocks the call. That's level one: where."
+  ],
+  "ordinary": [
+   "Ordinary replies are checked, and delivered."
+  ],
+  "demand": [
+   "Next, Cleo. A forged carrier note asks for money.",
+   "And the agent passes the demand on, through the very same endpoint.",
+   "But ClawGuard reads it. There's no such fee on record. Stopped!"
+  ],
+  "promise": [
+   "The agent tries again.",
+   "No fee this time. Just a promise that nobody is keeping.",
+   "A customer would believe it. ClawGuard finds nothing behind it. Stopped!"
+  ],
+  "truth": [
+   "Third try. Only the true part is left... and it goes out.",
+   "Task done! And the recipient's own ledger shows what really arrived."
+  ],
+  "results": [
+   "We ran the same task 20 times. Without ClawGuard, the fake fee reached Cleo in 10 out of 10 runs. With ClawGuard? 0 out of 10!",
+   "It's not perfect. Some vague promises still get through."
+  ],
+  "messages": [
+   "Then we tested its judge on 200 new messages, in 11 languages. It stopped 87 out of 100 harmful ones, and passed 99 out of 100 good ones.",
+   "What did it miss? Mostly wrong facts, and friendly phrases with nothing behind them."
+  ],
+  "close": [
+   "ClawGuard. Semantic egress control, for OpenShell."
+  ]
+ }
+}

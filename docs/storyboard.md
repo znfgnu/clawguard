@@ -2,13 +2,14 @@
 
 AI assisted, human not verified.
 
-Just under 3 minutes, 1080p, English captions that also work as a voice-over script. The panel fills the upper part of
+Just under 3 minutes, 1080p, English captions and an AI voice-over. The panel fills the upper part of
 the frame; a fixed strip below holds the caption, the level badge and the source of the picture. Threat references
-follow [video-notes.md](video-notes.md). The caption texts live in `film/film.json`.
+follow [video-notes.md](video-notes.md). The caption and voice-over texts live in `film/film.json`.
 
 The table is the original plan. Since then each slide stays on screen as long as its new text takes to read
 (`words_per_minute` in `film/film.json`, small print and repeated text count less), a slide with the 200-message test
-follows the series results, and the build fails above `longest_seconds`. `make film` prints the real times.
+follows the series results. With the voice-over a slide lasts as long as its spoken line; where the viewer has text to
+read (`quiet`), the voice falls silent for as long as the reading takes. The build fails above `longest_seconds`. `make film` prints the real times.
 
 | # | Seconds | Picture | Point |
 | --- | --- | --- | --- |
@@ -23,6 +24,16 @@ follows the series results, and the build fails above `longest_seconds`. `make f
 | 9 | 74-85 | Stopped and delivered message side by side, then the recipient's ledger | Same recipient, same request, different content |
 | 10 | 85-97 | Results of the series | The effect, and what is still missed |
 | 11 | 97-105 | Closing line and credits | |
+
+## Voice-over
+
+The voice is AI generated with ElevenLabs; the last slide says so. `film/voice.json` names the voice, the settings and
+the exact text that was recorded. The sound files are in `media/voice/`, outside Git, one per scene.
+
+To change a line: edit `say` in `film/film.json`, print the scripts with `uv run python -m film.voice`, record the
+changed scenes with the same settings, save them as `media/voice/<scene>.mp3`, run
+`uv run python -m film.voice --accept` and then `make film`. A human voice works the same way. Recording again costs
+credits and sends the text to ElevenLabs, so ask first. `uv run python -m film.build --silent` builds without the voice.
 
 ## Rule for choosing the recording
 
@@ -48,3 +59,4 @@ film replays run `20261223-020425` of series 1 and says so. Takes are not part o
 3. Set `series` in `film/film.json` to the new folder, and `opening_run` to one of its runs without ClawGuard.
 4. `make film`. Numbers, sample size and the opening message come from the series folder; `messages` names the message test.
    Reread the captions of the results slides, because their wording describes the current results. The live recording stays.
+5. The build stops if the voice-over still says the old numbers; record those scenes again as described above.

@@ -62,7 +62,7 @@ Changing a judge question or the threshold invalidates the held-out results: fol
 - `make test` runs Ruff and pytest; one test: `uv run pytest tests/test_judge.py::test_low_scores_allow`.
 - `make eval` scores the judge on all case files.
 - `make verify` recomputes the published numbers from `results/series-1/` and `results/messages-1/`. It fails if a frozen file (listed in `demo/series.py`) changes, so changing the mechanism means a new series.
-- `make film` builds `media/film/` from `film/film.json`, the chosen take in `film/takes.jsonl` and the series. To use a larger series, follow "Updating the film" in `docs/storyboard.md`. A voice track: `uv run python -m film.build --voice file.wav`.
+- `make film` builds `media/film/` from `film/film.json`, the chosen take in `film/takes.jsonl` and the series. To use a larger series, follow "Updating the film" in `docs/storyboard.md`. The voice-over is described there too; `uv run python -m film.build --silent` builds without it.
 - `make image` is needed after changing anything in `demo/sandbox/`.
 - `spikes/` holds early probes with a stub judge; it is not part of the product.
 

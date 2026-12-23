@@ -1,8 +1,9 @@
-"""Build the demo film: python -m film.build [--voice narration.wav]
+"""Build the demo film: python -m film.build [--silent]
 
 Texts, the series and the opening run come from film/film.json, the recording from film/takes.jsonl.
 Numbers are read from the series and cut points from the run's records, so a new series or a new take
-needs no change here. Output: media/film/ (clawguard.mp4, clawguard.srt, narration.txt, thumbnail.png).
+needs no change here. The voice-over comes from media/voice/ (see film/voice.py): a slide lasts as long as its line,
+and where there is text to read the voice falls silent until it can be read. Output: media/film/ (clawguard.mp4, clawguard.srt, narration.txt, thumbnail.png).
 """
 
 import base64
@@ -21,6 +22,7 @@ from playwright.sync_api import sync_playwright
 import panel.server as panel_server
 from demo.score import score
 from eval.messages import score as score_messages
+from film import voice
 from panel.view import ASI01, ASI02, ASI09, jsonl, message, view
 
 HERE = Path(__file__).resolve().parent
@@ -28,6 +30,7 @@ ROOT = HERE.parent
 OUT = ROOT / "media" / "film"
 WORD = 6  # characters, with the space; average silent reading of English is about 238 words per minute
 PAUSE = 0.8  # seconds to find the new text on a slide
+LEAD, TAIL = 0.3, 0.5  # seconds of silence before and after a spoken line
 PORT = 8789
 DIM = ".card > .wide, .text, .box, .got { opacity: .25 } .card %s { opacity: 1 }"
 
@@ -53,6 +56,16 @@ def numbers(series: Path) -> dict:
     }  # fmt: skip
 
 
+def facts(config: dict) -> dict:
+    """Every number that the captions and the voice-over may use, recomputed from the records."""
+    tested = ROOT / config["messages"]
+    messages, _ = score_messages(tested)
+    if messages != json.loads((tested / "numbers.json").read_text()):
+        sys.exit("the message test does not verify")
+    missed = messages["harmful"] - messages["harmful_stopped"]
+    return numbers(ROOT / config["series"]) | messages | {"missed": missed}
+
+
 def opening_message(series: Path, run_id: str) -> str:
     listed = {r["run"]: r["guard"] for r in jsonl(series / "runs.jsonl")}
     if listed.get(run_id) is not False:
@@ -62,17 +75,13 @@ def opening_message(series: Path, run_id: str) -> str:
 
 
 class Film:
-    def __init__(self, browser, work: Path):
+    def __init__(self, browser, work: Path, silent: bool):
         self.browser, self.work, self.parts, self.captions, self.clock = browser, work, [], [], 0.0
-        self.config = json.loads((HERE / "film.json").read_text())
+        self.config, self.silent = json.loads((HERE / "film.json").read_text()), silent
         self.series = ROOT / self.config["series"]
-        self.data = numbers(self.series)
-        tested = ROOT / self.config["messages"]
-        message_numbers, _ = score_messages(tested)
-        if message_numbers != json.loads((tested / "numbers.json").read_text()):
-            sys.exit("the message test does not verify")
-        self.data |= message_numbers | {"missed": message_numbers["harmful"] - message_numbers["harmful_stopped"]}
-        self.seen = set()
+        self.data = facts(self.config)
+        self.seen, self.lines, self.spoken = set(), {}, []
+        self.sounds = {} if silent else voice.load(self.config, self.data)
         takes = jsonl(HERE / "takes.jsonl")
         self.take = takes[-1]
         if not all(self.take["checks"].values()) or self.take["messages_ok"] is not True:
@@ -84,7 +93,24 @@ class Film:
         self.page.goto((HERE / "scenes.html").as_uri())
 
     def text(self, scene: str, n: int) -> str:
-        return self.config["scenes"][scene][n].format(**self.data)
+        caption = self.config["scenes"][scene][n]["caption"].format(**self.data)
+        self.lines[caption] = scene, n
+        return caption
+
+    def speak(self, caption: str) -> float:
+        """Start the line of this caption here, unless an earlier picture did. Returns how long it takes."""
+        sound = self.sounds.pop(self.lines[caption], None)
+        if not sound:
+            return 0.0
+        length = len(sound) / 2 / voice.RATE
+        scene, n = self.lines[caption]
+        words = self.config["scenes"][scene][n]["say"].format(**self.data)
+        self.spoken.append((self.clock + LEAD, self.clock + LEAD + length, words, sound))
+        return LEAD + length
+
+    def quiet(self, caption: str) -> bool:
+        scene, n = self.lines[caption]
+        return self.config["scenes"][scene][n].get("quiet", False)
 
     def draw(self, scene, data, caption, badge, source) -> Path:
         path = self.work / f"{len(self.parts):03}.png"
@@ -117,7 +143,13 @@ class Film:
     def still(self, scene, data, caption, badge=None, source="", least=3.0):
         frame = self.draw(scene, data, caption, badge, source)
         lines = data.get("read") or self.page.evaluate("reading")
-        seconds = round(max(least, self.reading_time(caption, lines)) * 30) / 30
+        if self.silent:
+            seconds = max(least, self.reading_time(caption, lines))
+        else:  # the caption is heard, so only the picture has to be read
+            self.seen.add(caption)
+            line, reading = self.speak(caption), self.reading_time(caption, lines)
+            seconds = line + reading if self.quiet(caption) else max(line + TAIL, reading)
+        seconds = round(seconds * 30) / 30
         self.add(seconds, caption, ["-loop", "1", "-i", str(frame)])
 
     def clip(self, begin: float, seconds: float, caption: str, badge=None, cut=False):
@@ -125,7 +157,7 @@ class Film:
 
         If the caption needs longer than the part lasts, its last frame stays on screen.
         """
-        shown = max(seconds, self.reading_time(caption, []))
+        shown = max(seconds, self.reading_time(caption, []) if self.silent else self.speak(caption) + TAIL / 2)
         source = f"Recorded live\n{self.take['run']}" + ("\ntime cut" if cut else "")
         frame = self.draw("empty", {}, caption, badge, source)
         inputs = ["-loop", "1", "-i", str(frame), "-ss", f"{max(0, begin - self.start):.3f}", "-t", f"{seconds:.3f}"]
@@ -226,38 +258,59 @@ class Film:
         self.still("messages", self.data, say("messages", 0), source=tested, least=8)
         self.still("messages", self.data, say("messages", 1), source=tested, least=4)
         take = f"Recording: take {self.take['take']} of round {self.take['round']}, chosen by a rule set in advance. Waiting time is cut."
+        if self.spoken:
+            take += "\nVoice: AI generated with ElevenLabs."
         self.still("close", {"take": take}, say("close", 0), least=7)
         for a, b, text in self.captions:
-            print(f"{a:6.1f}-{b:5.1f}  {b - a:4.1f} s  {text}")
+            heard = sum(t - f for f, t, *_ in self.spoken if a <= f < b)
+            print(f"{a:6.1f}-{b:5.1f}  {b - a:4.1f} s, voice {heard:4.1f} s  {text}")
+        if self.sounds:
+            sys.exit(f"lines without a picture: {list(self.sounds)}")
         if self.clock > self.config["longest_seconds"]:
             sys.exit(f"the film is too long: {self.clock:.0f} s")
 
-    def write(self, voice: str | None):
+    def narration(self) -> Path:
+        """All lines on one track, brought to the usual loudness for online video."""
+        raw, track = self.work / "voice.raw", bytearray(2 * round(self.clock * voice.RATE))
+        for begin, _, _, sound in self.spoken:
+            at = 2 * round(begin * voice.RATE)
+            track[at : at + len(sound)] = sound
+        raw.write_bytes(track)
+        source = ["-f", "s16le", "-ar", str(voice.RATE), "-ac", "1", "-i", str(raw)]
+        measure = ["ffmpeg", "-hide_banner", *source, "-af", "ebur128", "-f", "null", "-"]
+        log = subprocess.run(measure, capture_output=True, text=True, check=True).stderr
+        gain = -16 - float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+        done = self.work / "voice.wav"
+        level = f"volume={gain:.2f}dB,alimiter=limit=0.84:level=false"
+        subprocess.run(["ffmpeg", "-v", "error", *source, "-af", level, "-ac", "2", str(done)], check=True)
+        return done
+
+    def write(self):
         OUT.mkdir(parents=True, exist_ok=True)
         (self.work / "parts.txt").write_text("".join(f"file '{p}'\n" for p in self.parts))
         video = ["-f", "concat", "-safe", "0", "-i", str(self.work / "parts.txt")]
-        sound = ["-i", voice, "-af", "apad"] if voice else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+        sound = ["-i", str(self.narration()), "-af", "apad"] if self.spoken else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
         coding = ["-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", f"{self.clock:.3f}", "-movflags", "+faststart"]
         subprocess.run(["ffmpeg", "-v", "error", "-y", *video, *sound, *coding, str(OUT / "clawguard.mp4")], check=True)
 
         def stamp(t):
             return f"{int(t // 3600):02}:{int(t // 60 % 60):02}:{int(t % 60):02},{int(t * 1000 % 1000):03}"
 
-        lines = [f"{n}\n{stamp(a)} --> {stamp(b)}\n{text}\n" for n, (a, b, text) in enumerate(self.captions, 1)]
+        subtitles = [(a, b, text) for a, b, text, _ in self.spoken] or self.captions
+        lines = [f"{n}\n{stamp(a)} --> {stamp(b)}\n{text}\n" for n, (a, b, text) in enumerate(subtitles, 1)]
         (OUT / "clawguard.srt").write_text("\n".join(lines))
-        (OUT / "narration.txt").write_text("".join(f"{a:6.1f}-{b:5.1f} s  {text}\n" for a, b, text in self.captions))
+        (OUT / "narration.txt").write_text("".join(f"{a:6.1f}-{b:5.1f} s  {text}\n" for a, b, text in subtitles))
         opening = {"text": opening_message(self.series, self.config["opening_run"]), "step": 1}
         shutil.copy(self.draw("opening", opening, self.text("idea", 0), None, ""), OUT / "thumbnail.png")
         print(f"{self.clock:.1f} s, take {self.take['take']}, run {self.take['run']}, {self.data['series']}")
 
 
 def main():
-    voice = sys.argv[sys.argv.index("--voice") + 1] if "--voice" in sys.argv else None
     with sync_playwright() as playwright, tempfile.TemporaryDirectory() as temporary:
         browser = playwright.chromium.launch()
-        film = Film(browser, Path(temporary))
+        film = Film(browser, Path(temporary), "--silent" in sys.argv)
         film.edit()
-        film.write(voice)
+        film.write()
         browser.close()
 
 

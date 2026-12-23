@@ -43,12 +43,13 @@ def main() -> int:
         page.wait_for_selector("#bar:has-text('Live')")
         run_id = page.input_value("#pick")
         film(recorded, 330)
-        page.evaluate("scrollTo({ top: 0, behavior: 'smooth' })")
         film(lambda: False, 3)
 
         out = ROOT / "media" / run_id
         out.mkdir(parents=True)
+        page.evaluate("document.body.classList.add('full')")  # both logs from start to end
         page.screenshot(path=out / "still-all.png", full_page=True)
+        page.evaluate("document.body.classList.remove('full')")
         with urllib.request.urlopen(f"{PANEL}/api/runs/{run_id}") as response:
             run = json.load(response)
         stopped = {}

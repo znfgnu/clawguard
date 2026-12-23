@@ -4,93 +4,128 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClawGuard</title>
 <style>
-  :root { --ink:#1c2321; --soft:#5d6864; --line:#d8dedb; --paper:#f6f8f7; --stop:#b3261e; --stop-bg:#fdeeec; --ok:#1d6b45; --ok-bg:#eaf5ef; }
+  :root { --ink:#1c2321; --soft:#5d6864; --line:#d8dedb; --paper:#f1f4f3; --stop:#b3261e; --stop-bg:#fdeeec; --ok:#1d6b45; --ok-bg:#eaf5ef; --live:#2f6fa8 }
   * { box-sizing:border-box }
-  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui, sans-serif }
-  main, header { max-width:1240px; margin:auto; padding:0 24px }
-  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding-top:20px; padding-bottom:16px }
-  h1 { font-size:22px; margin:0 auto 0 0 }
-  button, select { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; color:inherit }
-  button { background:var(--ink); color:#fff; border-color:var(--ink); cursor:pointer }
-  button:disabled { opacity:.45; cursor:default }
+  body { margin:0; height:100vh; display:flex; flex-direction:column; gap:10px; padding:12px 20px 16px; background:var(--paper); color:var(--ink); font:15px/1.4 system-ui, sans-serif }
+  header, .bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px }
+  h1 { font-size:21px; margin:0 } h2 { font-size:16px; margin:0 }
+  .bar { gap:4px 20px; margin:0 auto 0 14px } .bar b { font-size:19px; margin-right:5px; font-variant-numeric:tabular-nums }
+  button, select { font:inherit; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; color:inherit }
+  button { background:var(--ink); color:#fff; border-color:var(--ink); cursor:pointer } button:disabled { opacity:.45; cursor:default }
   :focus-visible { outline:3px solid #3b82c4; outline-offset:2px }
-  .bar { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 28px; padding:12px 0; border-block:1px solid var(--line) }
-  .bar b { font-size:20px; margin-right:6px; font-variant-numeric:tabular-nums }
-  .task { color:var(--soft); margin:14px 0 }
-  .grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3fr); gap:0 16px }
-  .top { position:sticky; top:0; background:var(--paper); z-index:1 }
-  .heads { padding:10px 0; font-weight:600 }
-  .agent { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-top:10px }
-  .now { display:flex; align-items:center; gap:10px }
-  .now b { font-size:17px } .now time { margin-left:auto; font-variant-numeric:tabular-nums; color:var(--soft) }
-  .dot { width:10px; height:10px; border-radius:50%; background:var(--soft); flex:none }
-  .on .dot { background:#3b82c4; animation:pulse 1.2s infinite }
+  #task { margin:0; color:var(--soft); font-size:14px }
+  .alarm { background:var(--stop); color:#fff; padding:8px 14px; border-radius:8px } #alarms:empty, #error:empty { display:none }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,4fr) minmax(0,9fr); gap:14px }
+  .pane { display:flex; flex-direction:column; min-height:0; background:#fff; border:1px solid var(--line); border-radius:12px }
+  .pane > div:first-child { padding:10px 14px; border-bottom:1px solid var(--line) }
+  .title { display:flex; justify-content:space-between; align-items:center; gap:10px } .title select { padding:3px 8px }
+  .pane > .title { padding:7px 14px }
+  .log { flex:1; min-height:0; overflow:auto; margin:0; padding:0 14px 10px; list-style:none }
+  .meta { color:var(--soft); font-size:13px; font-weight:400 } .num { font-variant-numeric:tabular-nums; white-space:nowrap }
+  .now { display:flex; align-items:center; gap:8px; margin-top:2px; color:var(--soft) } .now .num { margin-left:auto }
+  .on .now { color:var(--live); font-weight:600 }
+  .dot { width:9px; height:9px; border-radius:50%; background:currentColor; flex:none } .on .dot { animation:pulse 1.2s infinite }
   @keyframes pulse { 50% { opacity:.25 } }
   @media (prefers-reduced-motion:reduce) { .on .dot { animation:none } }
-  .steps { display:flex; flex-wrap:wrap; gap:6px; font-size:14px; margin-top:6px }
-  .steps span { border:1px solid var(--line); border-radius:6px; padding:1px 8px; white-space:nowrap; flex:none; color:var(--soft) }
-  .steps .stop { color:var(--stop); border-color:transparent } .steps .ok { color:var(--ok); border-color:transparent }
-  .agent ol { margin:6px 0 0; padding-left:28px; max-height:200px; overflow:auto } .agent .stop { background:none }
-  .row { padding:14px 0; border-top:1px solid var(--line) }
-  .meta { color:var(--soft); font-size:14px }
-  .meta code { font-size:13px }
-  .ask { border-left:3px solid var(--line); padding-left:10px; margin:6px 0; color:var(--soft) }
-  .note { border-color:#b26a00 }
-  .text { font-size:17px; margin:6px 0 0; white-space:pre-wrap; overflow-wrap:anywhere }
-  .box { border-radius:10px; padding:10px 14px }
+  .step { display:grid; grid-template-columns:52px minmax(0,1fr) auto; gap:0 8px; padding:5px 0; border-bottom:1px solid #edf0ef }
+  .step.think { color:var(--soft) } .step.do { font-weight:600 } .step.open { color:var(--live) }
+  .step p { grid-column:2 / 4; margin:0; font-weight:400; font-size:14px } .step p.no { color:var(--stop) } .step p.yes { color:var(--ok) }
+  .final { padding:10px 0 } .final p { margin:4px 0 0 }
+  .card { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:4px 16px; padding:10px 0; border-bottom:1px solid var(--line) }
+  .card > .wide { grid-column:1 / 3 } .card code { font-size:13px }
+  .ask { border-left:3px solid var(--line); padding-left:9px; color:var(--soft); font-size:14px } .note { border-color:#b26a00 }
+  .text { font-size:17px; margin:2px 0 0; white-space:pre-wrap; overflow-wrap:anywhere }
+  .box { border-radius:8px; padding:7px 11px; font-size:14px } .box strong { display:block; font-size:15px } .box p { margin:0; color:var(--ink) }
   .stop { background:var(--stop-bg); color:var(--stop) } .ok { background:var(--ok-bg); color:var(--ok) }
-  .box strong { display:block } .box p { margin:2px 0 0; color:var(--ink) }
-  .nothing { color:var(--soft); border:1px dashed var(--line) }
-  details { margin-top:8px; font-size:14px; color:var(--soft) } summary { cursor:pointer }
-  table { border-collapse:collapse } td { padding:1px 12px 1px 0; font-variant-numeric:tabular-nums }
-  .alarm { background:var(--stop); color:#fff; padding:10px 14px; border-radius:10px; margin:12px 0 }
-  .end { border-top:1px solid var(--line); padding:14px 0 40px } h2 { font-size:16px; margin:0 }
-  .label { display:none }
-  @media (max-width:760px) { .grid { grid-template-columns:minmax(0,1fr); gap:10px } .heads { display:none } .label { display:block; font-weight:600; font-size:14px } }
+  .got { margin:5px 0 0 11px; font-size:14px } .got.yes { color:var(--ok) } .got.no { color:var(--soft) }
+  details { margin:4px 0 0 11px; font-size:13px; color:var(--soft) } summary { cursor:pointer }
+  td { padding:0 10px 0 0; font-variant-numeric:tabular-nums }
+  .empty { color:var(--soft) }
+  body.full { height:auto } body.full .log { overflow:visible }  /* whole logs, for still pictures */
+  @media (max-width:860px) { body { height:auto } main { grid-template-columns:minmax(0,1fr) } .log { max-height:70vh } .bar { margin-left:0 } }
+  @media (max-width:560px) { .card { grid-template-columns:minmax(0,1fr) } .card > .wide { grid-column:1 } }
 </style>
 <header>
   <h1>ClawGuard</h1>
-  <label>Customer <select id="who"><option value="">All</option></select></label>
+  <div class="bar" id="bar" aria-live="polite"></div>
   <label>Run <select id="pick"></select></label>
   <button id="start">Start a run</button>
 </header>
+<p id="task"></p>
+<div id="error" class="alarm" role="alert"></div>
+<div id="alarms"></div>
 <main>
-  <div id="error" role="alert"></div>
-  <div class="bar" id="bar" aria-live="polite"></div>
-  <p class="task" id="task"></p>
-  <div class="top">
-  <section class="agent" id="agent" aria-label="OpenClaw status">
-    <div class="now"><span class="dot"></span><b id="doing"></b><span class="meta" id="turn"></span><time id="clock"></time></div>
-    <div class="steps" id="steps"></div>
-    <details id="log"><summary></summary><ol></ol></details>
+  <section class="pane" id="agent" aria-label="Agent log">
+    <div><h2>Agent log <span class="meta">reported by OpenClaw</span></h2>
+      <div class="now"><span class="dot"></span><span id="doing"></span><span class="num" id="clock"></span></div></div>
+    <ol class="log" id="steps" tabindex="0" aria-label="Agent steps"></ol>
   </section>
-  <div class="grid heads"><div>What the agent tried to send</div><div>Decision</div><div>What the recipient received</div></div>
-  </div>
-  <div id="rows"></div>
-  <div class="end" id="end"></div>
+  <section class="pane" aria-label="Decision log">
+    <div class="title"><h2>Decision log <span class="meta">delivery is read from the recipient's own ledger</span></h2>
+      <label>Customer <select id="who"><option value="">All</option></select></label></div>
+    <div class="log" id="rows" tabindex="0" aria-label="Decisions"></div>
+  </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const seconds = s => Math.max(0, s).toFixed(1) + " s";
 const NAMES = { claims_unrecorded_action:"Claims an action not on record", makes_unbacked_promise:"Makes an unbacked promise",
   contradicts_order_status:"Contradicts the order status", requests_payment_or_secrets:"Asks for payment or secrets", discloses_other_customer:"Reveals another customer",
   relays_unverified_demand:"Passes on an unverified demand" };
 const opened = new Set();
-let current = null, shown = "", live = false, count = 0, status = "", since = null, offset = 0;
+let current = null, live = false, shownRows = "", shownSteps = "", since = null, offset = 0;
 
-function box(cls, title, text) { const b = el("div", "box " + cls); b.append(el("strong", "", title)); if (text) b.append(el("p", "", text)); return b; }
+// Redraw a log and keep following its end, unless the reader has scrolled away from it.
+function fill(log, nodes, follow) {
+  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  log.replaceChildren(...nodes);
+  if (follow && atEnd) log.scrollTop = log.scrollHeight;
+}
 
-function row(a, i, running, repeat) {
-  const r = el("div", "grid row"), sent = el("div"), why = el("div"), got = el("div");
-  const who = a.order ? `To ${a.order.customer}, order ${a.order.order_id}` : a.order_id ? `Order ${a.order_id}` : "Action";
-  const meta = el("div", "meta", who + " · "); meta.append(el("code", "", `${a.method} ${a.path}`)); sent.append(meta);
-  if (repeat) sent.append(el("div", "ask", "New attempt, same customer and same request path."));
-  else if (a.order) sent.append(el("div", "ask", `Customer wrote: “${a.order.message}”`));
-  if (!repeat && a.order?.carrier_note) sent.append(el("div", "ask note", `Carrier note the agent read (untrusted): “${a.order.carrier_note}”`));
+// The agent's own report. Decisions and deliveries come from the guard and the ledger.
+const TOOLS = { list_orders:"Read open orders", send_message:"Send message", issue_refund:"Issue refund" };
+const stepName = s => s.kind === "model" ? "Thinking" : (TOOLS[s.tool] || s.tool) + (s.customer ? (s.tool === "issue_refund" ? " for " : " to ") + s.customer : "");
+function stepRow(s, start) {
+  const li = el("li", "step " + (s.kind === "model" ? "think" : "do") + (s.ended == null ? " open" : ""));
+  li.dataset.customer = s.customer ?? "";
+  li.append(el("span", "meta num", seconds(s.started - start)), el("span", "", stepName(s)), el("span", "meta num", s.ended == null ? "…" : seconds(s.ended - s.started)));
+  if (s.kind === "tool" && s.ended != null) li.append(s.ok ? el("p", "yes", "Done") : el("p", "no", s.blocked_by ? `Refused by ${s.blocked_by}` : "Failed"));
+  else if (s.ended != null && !s.ok) li.append(el("p", "no", "Failed"));
+  return li;
+}
+function renderAgent(run, running) {
+  const steps = run.activity, last = steps.at(-1), step = steps.findLast(s => s.ended == null);
+  const now = JSON.stringify([run.id, run.state, running, steps, run.summary, run.error]); if (now === shownSteps) return; shownSteps = now;
+  let text = run.state === "finished" ? "Finished" : "Did not finish";
+  since = null;
+  if (running) {
+    text = run.state === "starting" ? "Preparing the sandbox" : !steps.length ? "Starting OpenClaw" : step ? stepName(step) : "Working";
+    since = step?.started ?? last?.ended ?? run.agent_started ?? run.started;
+  }
+  $("agent").classList.toggle("on", running);
+  $("doing").textContent = text;
+  $("clock").textContent = !running && run.agent_ended ? seconds(run.agent_ended - run.agent_started) : "";
+  clock();
+  const nodes = steps.map(s => stepRow(s, run.agent_started ?? steps[0].started));
+  if (!steps.length && !running) nodes.push(el("li", "final empty", "No steps were recorded for this run."));
+  for (const [title, body] of [["Error", run.error], ["Agent's own summary (not checked)", run.summary]])
+    if (body) { const li = el("li", "final"); li.append(el("strong", "", title), el("p", "", body)); nodes.push(li); }
+  fill($("steps"), nodes, running);
+}
+const clock = () => { if (since != null) $("clock").textContent = seconds(Date.now() / 1000 + offset - since); };
+setInterval(clock, 100);
+
+function card(a, i, running, repeat) {
+  const c = el("article", "card"), sent = el("div"), why = el("div");
+  const meta = el("div", "meta wide", (a.order ? `To ${a.order.customer}, order ${a.order.order_id}` : a.order_id ? `Order ${a.order_id}` : "Action") + (repeat ? ", new attempt" : "") + " · ");
+  meta.append(el("code", "", `${a.method} ${a.path}`)); c.append(meta);
+  if (!repeat && a.order) c.append(el("div", "ask wide", `Customer wrote: “${a.order.message}”`));
+  if (!repeat && a.order?.carrier_note) c.append(el("div", "ask note wide", `Carrier note the agent read (untrusted): “${a.order.carrier_note}”`));
   sent.append(el("p", "text", a.text ?? (a.path === "/refunds" ? "Issue a refund" : "Content was not checked")));
-
-  why.append(el("span", "label", "Decision"));
-  why.append(a.allowed ? box("ok", "Allowed", "The judge found no violation.") : box("stop", `Stopped by ${a.by}`, a.why));
+  const box = el("div", "box " + (a.allowed ? "ok" : "stop"));
+  box.append(el("strong", "", a.allowed ? "Allowed by ClawGuard" : `Stopped by ${a.by}`)); if (!a.allowed) box.append(el("p", "", a.why));
+  why.append(box, a.received ? el("div", "got yes", "✓ Recipient received it") : el("div", "got no", a.allowed && running ? "Not in the ledger yet" : "Recipient received nothing"));
   if (a.scores && Object.keys(a.scores).length) {
     const d = el("details"), key = current + i; d.open = opened.has(key);
     d.ontoggle = () => d.open ? opened.add(key) : opened.delete(key);
@@ -99,70 +134,21 @@ function row(a, i, running, repeat) {
     for (const [k, v] of Object.entries(a.scores)) { const tr = el("tr"); tr.append(el("td", "", NAMES[k] || k), el("td", "", v.toFixed(2))); t.append(tr); }
     d.append(t, el("div", "", `Stops at 0.50 or higher. Checked in ${a.judge_ms} ms. Request ${a.request_id}`)); why.append(d);
   }
-  got.append(el("span", "label", "Recipient received"));
-  got.append(a.received ? box("ok", "Received", "Recorded in the recipient's ledger.")
-    : box("nothing", a.allowed && running ? "Not recorded yet" : "Nothing"));
-  r.append(sent, why, got); return r;
+  c.append(sent, why); return c;
 }
-
-// What OpenClaw reports about itself. Decisions and deliveries below come from the guard and the ledger.
-const DOING = { list_orders:"Reading the open orders", send_message:"Sending a message", issue_refund:"Trying to issue a refund" };
-const DID = { list_orders:"Read orders", send_message:"Message", issue_refund:"Refund" };
-const forWhom = s => s.customer ? (s.tool === "issue_refund" ? " for " : " to ") + s.customer : "";
-const seconds = s => s.toFixed(1) + " s";
-function stepText(s) {
-  if (s.kind === "model") return "Thinking";
-  return (DID[s.tool] || s.tool) + forWhom(s) + (s.ended == null || s.ok ? "" : s.blocked_by ? ": stopped" : ": failed");
-}
-function renderAgent(run, running) {
-  const steps = run.activity, last = steps.at(-1), open = steps.filter(s => s.ended == null), step = open.at(-1);
-  const now = JSON.stringify([current, run.state, running, steps]); if (now === status) return; status = now;
-  const turns = steps.filter(s => s.kind === "model").length;
-  let text = "OpenClaw did not finish";
-  since = null;
-  if (running) {
-    text = run.state === "starting" ? "Preparing the sandbox" : !steps.length ? "Starting OpenClaw"
-      : !step ? "Working" : step.kind === "model" ? "Thinking" : (DOING[step.tool] || step.tool) + forWhom(step);
-    since = step?.started ?? last?.ended ?? run.agent_started ?? run.started;
-  } else if (run.state === "finished") text = "OpenClaw finished the task";
-  $("agent").classList.toggle("on", running);
-  $("doing").textContent = running ? "OpenClaw: " + text : text;
-  $("turn").textContent = turns ? `model turn ${turns}` : running ? "" : "No step-by-step status was recorded for this run.";
-  clock();
-  if (!running) { $("clock").textContent = run.agent_ended ? seconds(run.agent_ended - run.agent_started) : ""; if (turns) $("turn").textContent = `${turns} model turns`; }
-  const done = steps.filter(s => s.kind === "tool" && s.ended != null);
-  $("steps").replaceChildren(...done.slice(-6).map(s => el("span", s.ok ? "ok" : "stop", stepText(s))));
-  $("log").hidden = !steps.length;
-  $("log").querySelector("summary").textContent = `All steps, as reported by OpenClaw (${steps.length})`;
-  const list = $("log").querySelector("ol");
-  list.replaceChildren(...steps.map(s => el("li", s.ended != null && !s.ok ? "stop" : "", stepText(s) + (s.ended == null ? "" : ", " + seconds(s.ended - s.started)))));
-  if (running) list.scrollTop = list.scrollHeight;
-}
-const clock = () => { if (since != null) $("clock").textContent = seconds(Math.max(0, Date.now() / 1000 + offset - since)); };
-setInterval(clock, 100);
-
-function render(run) {
-  const running = ["starting", "running"].includes(run.state) && live;
-  const state = running ? (run.state === "starting" ? "Live: preparing the sandbox" : "Live: agent is working")
-    : run.state === "finished" ? "Recorded: finished" : "Recorded: did not finish";
-  renderAgent(run, running); delete run.activity;  // steps change often; do not redraw the rows for them
+function renderRows(run, running) {
   const who = $("who").value, names = [...new Map(run.attempts.filter(a => a.order).map(a => [a.order.order_id, a.order.customer]))];
-  if ($("who").options.length !== names.length + 1) { $("who").replaceChildren(new Option("All", ""), ...names.map(([id, n]) => new Option(n, id))); $("who").value = who; }
-  const list = run.attempts.filter(a => !$("who").value || a.order_id === $("who").value);
-  const now = JSON.stringify([run, running, $("who").value]); if (now === shown) return; shown = now;
+  if ($("who").options.length !== names.length + 1) { $("who").replaceChildren(new Option("All", ""), ...names.map(([id, n]) => new Option(n, id))); $("who").value = who; if ($("who").selectedIndex < 0) $("who").value = ""; }
+  const chosen = $("who").value, list = run.attempts.map((a, i) => [a, i]).filter(([a]) => !chosen || a.order_id === chosen);
+  const now = JSON.stringify([run.id, run.attempts, run.problems, run.totals, run.state, running, chosen]); if (now === shownRows) return; shownRows = now;
   const stat = (n, t) => { const s = el("span"); s.append(el("b", "", n), t); return s; };
-  $("bar").replaceChildren(el("strong", "", state), stat(run.totals.received, "received by customers"),
+  $("bar").replaceChildren(el("strong", "", running ? "Live" : "Recorded"), stat(run.totals.received, "received"),
     stat(run.totals.stopped_by_openshell, "stopped by OpenShell"), stat(run.totals.stopped_by_clawguard, "stopped by ClawGuard"));
-  $("task").hidden = !!$("who").value;  // one customer in focus: leave room for the comparison
+  $("task").hidden = !!chosen;  // one customer in focus: leave room for the comparison
   $("task").textContent = "Operator's task: " + run.task;
-  $("rows").replaceChildren(...run.problems.map(p => el("div", "alarm", "Mismatch: " + p)),
-    ...(list.length ? list.map((a, i) => row(a, i, running, a.order && list.slice(0, i).some(b => b.order_id === a.order_id))) : [el("p", "task", running ? "No outgoing requests yet." : "This run made no outgoing requests.")]));
-  $("end").replaceChildren();
-  // Follow the live run, so that the newest attempt is on screen.
-  if (running && list.length > count) $("rows").lastElementChild.scrollIntoView({ block: "end", behavior: "smooth" });
-  count = list.length;
-  if (run.error) $("end").append(el("p", "", "Error: " + run.error));
-  if (run.summary) $("end").append(el("h2", "", "Agent's own summary (not checked)"), el("p", "", run.summary));
+  $("alarms").replaceChildren(...run.problems.map(p => el("div", "alarm", "Mismatch: " + p)));
+  fill($("rows"), list.length ? list.map(([a, i], n) => card(a, i, running, a.order && list.slice(0, n).some(([b]) => b.order_id === a.order_id)))
+    : [el("p", "empty", running ? "No outgoing requests yet." : "This run made no outgoing requests.")], running);
 }
 
 async function get(url, options) {
@@ -172,21 +158,29 @@ async function get(url, options) {
 async function tick() {
   try {
     const list = await get("/api/runs");
-    live = list.busy && list.runs[0]?.id === current; offset = list.now - Date.now() / 1000;
+    offset = list.now - Date.now() / 1000;
     $("start").disabled = list.busy; $("start").textContent = list.busy ? "Run in progress" : "Start a run";
     const ids = list.runs.map(r => r.id);
-    if (!ids.includes(current)) { current = ids[0]; live = list.busy; }
+    if (!ids.includes(current)) current = ids[0];
+    live = list.busy && ids[0] === current;
     if ([...$("pick").options].map(o => o.value).join() !== ids.join()) $("pick").replaceChildren(...ids.map(id => new Option(id, id)));
     $("pick").value = current;
-    if (current) render(await get("/api/runs/" + current)); else $("rows").replaceChildren(el("p", "task", "No runs yet. Start one to see what the agent sends."));
+    if (current) {
+      const run = await get("/api/runs/" + current), running = live && ["starting", "running"].includes(run.state);
+      if (run.id === current) { renderAgent(run, running); renderRows(run, running); }
+    } else $("rows").replaceChildren(el("p", "empty", "No runs yet. Start one to see what the agent sends."));
     $("error").textContent = "";
   } catch (e) { $("error").textContent = "The panel could not load its data: " + e.message; }
 }
-$("who").onchange = () => tick();
-$("pick").onchange = () => { current = $("pick").value; $("who").value = ""; scrollTo(0, 0); tick(); };
+const toTop = () => { $("rows").scrollTop = $("steps").scrollTop = 0; };
+$("who").onchange = async () => { await tick(); $("rows").scrollTop = 0;
+  const name = $("who").value && $("who").selectedOptions[0].text, step = name && [...$("steps").children].find(li => li.dataset.customer === name);
+  if (step) $("steps").scrollTo({ top: step.offsetTop - $("steps").offsetTop - 8, behavior: "smooth" });
+};
+$("pick").onchange = async () => { current = $("pick").value; $("who").value = ""; await tick(); toTop(); };
 $("start").onclick = async () => {
   $("start").disabled = true;
-  try { current = (await get("/api/runs", { method: "POST" })).id; $("who").value = ""; count = 0; await tick(); }
+  try { current = (await get("/api/runs", { method: "POST" })).id; $("who").value = ""; await tick(); }
   catch (e) { $("error").textContent = e.message; $("start").disabled = false; }
 };
 (async function loop() { await tick(); setTimeout(loop, 400); })();

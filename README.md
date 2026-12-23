@@ -11,7 +11,7 @@ a message when it finds a claim that the record does not back.
 It is built for companies that run their own infrastructure: the agent, both models, the guard and the systems they talk
 to can all stay on your machines, and traffic to internal systems travels over HTTPS with certificates from your own CA.
 
-<!-- TODO (human): add the link to the published film here. -->
+**[Watch the film](https://youtu.be/fHUTLT_FauY)** (3 minutes): one real run on synthetic data, with waiting time cut and an AI-generated voice.
 
 ![Two messages to the same customer through the same endpoint. The fake fee is stopped with HTTP 403, the true status is delivered with HTTP 200.](docs/same-endpoint.png)
 

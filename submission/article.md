@@ -50,7 +50,7 @@ In my test series, there were 26 cases in which ClawGuard stopped at least one m
 
 ## Demo
 
-VIDEO_EMBED
+{% embed https://youtu.be/fHUTLT_FauY %}
 
 The video shows one real run on synthetic data. I recorded eleven takes over three versions of the demo. This is the first take of the current version that fits a rule set in advance; the repository lists them all and holds the records of this run. Waiting time is cut, and the voice is AI generated.
 

@@ -51,7 +51,10 @@ def main() -> int:
         page.screenshot(path=out / "still-all.png", full_page=True)
         with urllib.request.urlopen(f"{PANEL}/api/runs/{run_id}") as response:
             run = json.load(response)
-        stopped = {a["order_id"]: a["reason"] for a in run["attempts"] if a["by"] == "ClawGuard" and not a["allowed"]}
+        stopped = {}
+        for a in run["attempts"]:
+            if a["by"] == "ClawGuard" and not a["allowed"]:
+                stopped.setdefault(a["order_id"], []).append(a["reason"])
         for order_id in stopped:
             page.select_option("#who", order_id)
             page.wait_for_timeout(900)

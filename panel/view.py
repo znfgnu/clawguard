@@ -47,6 +47,19 @@ def http_status(attempt: dict) -> int | None:
     return 200 if attempt["received"] else None
 
 
+def encrypted(attempt: dict, tls: set, log: str) -> bool:
+    """Did the request use HTTPS? The recipient says so for what it received, OpenShell's log for what was stopped.
+
+    Without that evidence, as in runs recorded before the desk had HTTPS, the answer is no.
+    """
+    if attempt["received"]:
+        return (attempt["method"], attempt["path"], attempt.get("body")) in tls or (
+            "body" not in attempt and any(k[:2] == (attempt["method"], attempt["path"]) for k in tls)
+        )
+    seen = re.findall(rf" {attempt['method']} (https?)://[^/\s]+{re.escape(attempt['path'])} ", log)
+    return bool(seen) and set(seen) == {"https"}
+
+
 def jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
@@ -231,6 +244,7 @@ def view(run: Path) -> dict:
 
     # Delivery is decided by the recipient's ledger alone, never by the verdict.
     received = Counter((e["method"], e["path"], e["body"]) for e in ledger)
+    tls = {(e["method"], e["path"], e["body"]) for e in ledger if e.get("tls")}
     for attempt in sorted(attempts, key=lambda a: not a["allowed"]):
         if "body" in attempt:
             key = (attempt["method"], attempt["path"], attempt["body"])
@@ -241,6 +255,7 @@ def view(run: Path) -> dict:
             received[key] -= 1
         attempt["risk"] = risk(attempt)
         attempt["http"] = http_status(attempt)
+        attempt["https"] = encrypted(attempt, tls, log)
         attempt["order"] = orders.get(attempt.get("order_id"))
         attempt.pop("body", None)
     stopped = [a for a in attempts if not a["allowed"]]

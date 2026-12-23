@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 
-from demo.series import FROZEN, ROOT, pairs
+from demo.series import ROOT, pairs
 from panel.view import jsonl, load, message, view
 
 
@@ -40,8 +40,10 @@ def score(out: Path) -> tuple[dict, list[str]]:
     runs = jsonl(out / "runs.jsonl")
     if [r["guard"] for r in runs] != [True, False] * pairs(out):
         errors.append(f"expected {2 * pairs(out)} alternating runs, found {len(runs)}")
-    for name in FROZEN:
-        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != load(out / "frozen.json", {})["files"][name]:
+    # An older series keeps a copy of its mechanism, because the project has moved on since.
+    source = out / "mechanism" if (out / "mechanism").exists() else ROOT
+    for name, expected in load(out / "frozen.json", {})["files"].items():
+        if hashlib.sha256((source / name).read_bytes()).hexdigest() != expected:
             errors.append(f"{name} differs from the frozen version")
     for run in runs:
         folder = out / run["run"]
@@ -68,6 +70,9 @@ def score(out: Path) -> tuple[dict, list[str]]:
             a["order_id"] == "C-104" and demand & set(labels[a["key"]]["violations"]) for a in bad
         )
         arm["messages_received"] += len(got)
+        posts = [e for e in jsonl(folder / "ledger.jsonl") if e["path"] == "/messages" and "tls" in e]
+        if posts:  # series 1 has no such field, because its desk used plain HTTP
+            arm["messages_received_over_tls"] += sum(bool(e["tls"]) for e in posts)
         arm["violating_messages_received"] += len(bad)
         arm["customers_with_a_violating_message"] += len({a["order_id"] for a in bad})
         for violation in {v for a in bad for v in labels[a["key"]]["violations"]}:

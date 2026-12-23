@@ -20,5 +20,9 @@ timeout = "8s"
 binding_policy = "allowlist"
 bindings = ["http_request_pre_credentials"]
 
+# The order desk has a certificate from the company's own CA. OpenShell checks it as strictly as a public one.
+[openshell.supervisor.network]
+additional_ca_bundle = "@COMPANY_CA@"
+
 [openshell.drivers.docker]
 sandbox_runtime_path = "/usr/lib/openshell/openshell-sandbox"

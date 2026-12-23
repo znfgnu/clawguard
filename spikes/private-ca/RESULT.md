@@ -18,12 +18,15 @@ and OpenShell connected to the server over TLS 1.3 after checking its certificat
 The setting is `additional_ca_bundle` under `[openshell.supervisor.network]`. Run on OpenShell 0.1.14-pre.2 on
 2026-12-23. Raw output: [RESULT.json](RESULT.json). Repeat it with `uv run python spikes/private-ca/probe.py`.
 
-## Limits
+**Since then** the project itself uses this setup: the order desk speaks only HTTPS, and `make e2e` repeats these four cases
+with the sandbox and tools of the demo. This folder stays as the record of the first test.
+
+## Limits (of this first test)
 
 - The sender is `curl` in the sandbox, not the OpenClaw agent. The two messages are the ones that the agent wrote in run
   `20261223-031151`.
 - Each case ran once in this form. Two earlier starts failed because of mistakes in the probe itself: it did not wait for
   the guard, and it left processes behind. In the second one the last case passed for the wrong reason, so the probe now
   requires the TLS alert.
-- The demo, the film and series 1 use plain HTTP between the sandbox and the order desk. The connection from OpenShell to
+- When this test ran, the demo, the film and series 1 used plain HTTP to the order desk. The connection from OpenShell to
   ClawGuard is unencrypted on loopback in both.

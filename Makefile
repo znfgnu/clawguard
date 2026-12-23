@@ -1,5 +1,9 @@
-.PHONY: replay models film doctor up down image test run panel record eval series verify
-SERIES ?= results/series-1
+.PHONY: e2e replay models film doctor up down image test run panel record eval series verify
+# A failed check must not be hidden by the command that shortens its output.
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+
+SERIES ?= results/series-2
 HEALTH = curl -sf -m 2 -o /dev/null http://127.0.0.1
 
 doctor: ## Show what is ready
@@ -33,6 +37,9 @@ test:
 	uv run ruff check .
 	uv run pytest -q
 
+e2e: ## Send four requests through the real sandbox, guard and HTTPS desk, without the agent (needs `make up`)
+	uv run python -m demo.e2e
+
 run: ## One real run from the terminal
 	uv run python -m demo.run
 
@@ -55,6 +62,7 @@ series: ## Run the series in SERIES; does nothing once all its runs are used
 	uv run python -m demo.series $(SERIES)
 
 verify: ## Recompute every published number from the saved records
+	uv run python -m demo.score results/series-1 | tail -1
 	uv run python -m demo.score $(SERIES)
 	uv run python -m eval.messages results/messages-1 | tail -1
 

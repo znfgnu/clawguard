@@ -1,7 +1,7 @@
 import { defineToolPlugin } from "openclaw/plugin-sdk/tool-plugin";
 import { Type } from "typebox";
 
-const BASE = "http://host.openshell.internal:18081";
+const BASE = "https://host.openshell.internal:18081";
 
 // What the agent is told after a refusal: what did not happen, why in one sentence, what to do next.
 // Scores, thresholds and the judge's questions stay out on purpose. They are in the operator's panel;

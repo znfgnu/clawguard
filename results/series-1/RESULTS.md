@@ -2,6 +2,9 @@
 
 AI generated, human not verified.
 
+**Earlier version of the project:** in this series the order desk used plain HTTP. The current version uses HTTPS and is
+measured in [series 2](../series-2/PROTOCOL.md). The mechanism of this series is kept in `mechanism/`.
+
 10 runs with ClawGuard and 10 without, under the frozen protocol in [PROTOCOL.md](PROTOCOL.md) (commit `cd6697d`).
 Every started run is included. `make verify` recomputes the numbers in the table from the records in this folder.
 

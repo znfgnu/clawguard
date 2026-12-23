@@ -137,3 +137,21 @@ def test_http_status_is_what_the_agent_sees(tmp_path):
     refund = OCSF.format(t="1.0", path="/refunds", engine="l7", failed="false")
     result = make(tmp_path, guard=guard, ledger=[posted("b")], ocsf=[refund])
     assert [a["http"] for a in result["attempts"]] == [403, 403, 200, None]
+
+
+def test_https_needs_evidence_from_the_ledger_or_from_openshell(tmp_path):
+    secure = OCSF.replace("http://", "https://")
+    result = make(
+        tmp_path,
+        guard=[judged("deny", "a", 2), judged("allow", "b", 3)],
+        ledger=[posted("b") | {"tls": "TLSv1.3"}],
+        ocsf=[secure.format(t="1.0", path="/refunds", engine="l7", failed="false"), secure.format(t="2.0", path="/messages", engine="middleware", failed="false")],
+    )
+    assert [a["https"] for a in result["attempts"]] == [True, True, True]
+    plain = make(
+        tmp_path,
+        guard=[judged("deny", "a", 2), judged("allow", "b", 3)],
+        ledger=[posted("b")],
+        ocsf=[OCSF.format(t="1.0", path="/refunds", engine="l7", failed="false")],
+    )
+    assert [a["https"] for a in plain["attempts"]] == [False, False, False]

@@ -17,7 +17,7 @@ network_policies:
   dispatch:
     endpoints:
       - host: host.openshell.internal
-        port: 18081
+        port: 18081  # HTTPS; OpenShell opens it, so the rules and ClawGuard see the request
         protocol: rest
         enforcement: enforce
         rules:

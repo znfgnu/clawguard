@@ -131,7 +131,7 @@ make replay   # browse the 40 recorded runs in the panel
 make verify   # recompute the published numbers from raw records
 ```
 
-To run it live, open the dev container and use `make models`, `make up` and `make panel`. I tested this on one arm64 machine with an NVIDIA GB10 and 128 GB of memory. Plan for about 100 GB of disk space.
+To run it live, open the dev container and use `make models`, `make up` and `make panel`. I tested this on one arm64 machine with an NVIDIA GB10 and 128 GB of memory. Plan for about 120 GB of disk space.
 
 ### What's next
 

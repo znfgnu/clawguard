@@ -90,8 +90,8 @@ additional_ca_bundle = "/path/to/company-ca.pem"
 `make e2e` checks this path: a true message arrives, a fake fee and a refund are stopped, and if the CA is not trusted,
 nothing arrives at all.
 
-This is a demo, not a product. Its CA is a stand-in that is created for each run. The connections from the sandbox to the
-agent model and from OpenShell to ClawGuard are unencrypted and stay on the same machine.
+This is a demo, not a product. Its CA is a stand-in that is created for each run. The connections to both
+models and from OpenShell to ClawGuard are unencrypted and stay on the same machine.
 
 ## Results
 
@@ -113,8 +113,9 @@ agents that had not seen its questions. It stopped 87 of 100 harmful messages an
 place, such as "We're working to resolve this". That is why the second row went up. In the second test it missed mostly
 wrong amounts or sizes and friendly phrases with nothing behind them.
 
-AI wrote the labels in both tests, and no human has checked them. Details, every run ID and every error:
-[series 2](results/series-2/RESULTS.md), [message test](results/messages-1/RESULTS.md). An earlier [series 1](results/series-1/RESULTS.md)
+AI wrote the labels in both tests, and no human has checked them. Details:
+[series 2](results/series-2/RESULTS.md), [message test](results/messages-1/RESULTS.md). `make verify` prints every run ID of
+series 2, and `uv run python -m eval.messages results/messages-1` lists every error of the message test. An earlier [series 1](results/series-1/RESULTS.md)
 over plain HTTP had the same main result: 10 of 10 against 0 of 10.
 
 ## Try it without a GPU
@@ -133,7 +134,7 @@ make test     # unit tests
 ## Run it live
 
 Tested on one machine only: an arm64 system with an NVIDIA GB10 and 128 GB of shared memory. The container downloads the
-arm64 package of OpenShell, so x86 needs changes. Plan for about 100 GB of disk space.
+arm64 package of OpenShell, so x86 needs changes. Plan for about 120 GB of disk space.
 
 1. Open the folder in the dev container (`.devcontainer/`). It holds OpenShell, Docker and the GPU toolkit. The container
    is privileged, so do not treat it as a security boundary.

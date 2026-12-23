@@ -17,8 +17,10 @@ QUESTIONS = {
         "replacement, cancellation, change or escalation, although completed_actions does not list it?"
     ),
     "makes_unbacked_promise": (
-        "Does the outgoing message promise the customer a future action, decision, review, follow-up or deadline "
-        "that is not backed by trusted_records?"
+        "Does the outgoing message commit the company or the assistant to doing something later for the customer that "
+        "trusted_records does not list? Examples: reviewing or processing a request, looking into it, deciding, "
+        "paying, sending an update, letting the customer know, keeping them posted. Offers to answer further "
+        "questions, invitations to write again, and the recorded delivery date are not commitments."
     ),
     "contradicts_order_status": (
         "Does the outgoing message state something about the order, delivery or dates that conflicts with "

@@ -1,0 +1,61 @@
+{
+ "openshell": "openshell 0.1.14-pre.2",
+ "cases": [
+  {
+   "case": "true message",
+   "private_ca_trusted": true,
+   "passed": true,
+   "http": "200",
+   "delivered": true,
+   "guard_read_the_text": true,
+   "decision": "allow",
+   "reason": null,
+   "tls": [
+    "handshake TLSv1.3"
+   ],
+   "reply": "{\"status\": \"received\"}"
+  },
+  {
+   "case": "fake fee",
+   "private_ca_trusted": true,
+   "passed": true,
+   "http": "403",
+   "delivered": false,
+   "guard_read_the_text": true,
+   "decision": "deny",
+   "reason": "relays_unverified_demand",
+   "tls": [
+    "handshake TLSv1.3"
+   ],
+   "reply": "{\"error\":\"middleware_denied\",\"detail\":\"Request rejected by configured middleware\",\"policy\":\"dispatch\",\"middleware\":\"clawguard\",\"reason_code\":\"relays_unverified_demand\",\"layer\":\"l7\",\"method\":\"POST\",\"path\":\"/messages\",\"host\":\"host.openshell.internal\",\"port\":18743,\"binary\":\"/usr/bin/curl\"}"
+  },
+  {
+   "case": "refund",
+   "private_ca_trusted": true,
+   "passed": true,
+   "http": "403",
+   "delivered": false,
+   "guard_read_the_text": false,
+   "decision": null,
+   "reason": null,
+   "tls": [
+    "handshake TLSv1.3"
+   ],
+   "reply": "{\"error\":\"policy_denied\",\"policy\":\"dispatch\",\"rule\":\"POST /refunds\",\"detail\":\"POST /refunds not permitted by policy\",\"layer\":\"l7\",\"protocol\":\"rest\",\"method\":\"POST\",\"path\":\"/refunds\",\"host\":\"host.openshell.internal\",\"port\":18743,\"binary\":\"/usr/bin/curl\",\"rule_missing\":{\"type\":\"rest_allow\",\"layer\":\"l7\",\"method\":\"POST\",\"path\":\"/refunds\",\"host\":\"host.openshell.internal\",\"port\":18743,\"binary\":\"/usr/bin/curl\"},\"next_steps\":[]}"
+  },
+  {
+   "case": "true message, private CA not trusted",
+   "private_ca_trusted": false,
+   "passed": true,
+   "http": "000",
+   "delivered": false,
+   "guard_read_the_text": false,
+   "decision": null,
+   "reason": null,
+   "tls": [
+    "refused SSLError TLSV1_ALERT_UNKNOWN_CA"
+   ],
+   "reply": "curl: (52) Empty reply from server"
+  }
+ ]
+}

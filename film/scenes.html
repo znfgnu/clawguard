@@ -24,6 +24,9 @@
   .node.ok { border-color:var(--ok); background:var(--ok-bg) } .node.ok b { color:var(--ok) } .off { visibility:hidden }
   img.card { max-width:1760px; max-height:850px; border-radius:18px } .pair { display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:start } .pair img { width:850px; border-radius:18px }
   table { border-collapse:collapse; width:1640px; background:#fff; border-radius:18px } td { padding:20px 28px; border-top:2px solid var(--line); vertical-align:top; font-size:32px } td:first-child { white-space:nowrap; font-weight:600 }
+  .site { border:4px dashed #8fa09a; border-radius:28px; padding:64px 40px 40px; position:relative; width:100% } .site > .label { position:absolute; top:-26px; left:44px; background:var(--paper); padding:0 18px; font-size:34px; font-weight:600; color:var(--soft) }
+  .wire { display:grid; grid-template-columns:390px 1fr 560px 1fr 430px; align-items:center } .wire .lock { text-align:center; font-size:27px; font-weight:700; color:var(--ok) } .wire .lock i { display:block; font-style:normal; font-size:52px; line-height:1; color:var(--soft) }
+  .wire .node { padding:34px 30px; font-size:34px } .wire .node .node { margin-top:22px; padding:24px 26px } .site.hot { box-shadow:none; border-color:#e0a800; background:#fffaf0 } .site.hot > .label { color:#7a5a00; background:linear-gradient(var(--paper) 50%, #fffaf0 50%) }
   .bars { display:grid; grid-template-columns:1fr 1fr; gap:60px; width:1500px } .big { background:#fff; border-radius:24px; padding:34px; text-align:center; border:3px solid var(--line) }
   .big b { display:block; font-size:112px; line-height:1.2; white-space:nowrap } .big.stop b { color:var(--stop) } .big.ok b { color:var(--ok) } .big span { font-size:32px }
 </style>
@@ -42,6 +45,11 @@ const SCENES = {
     ${node("agent", "", "OpenClaw agent", "Tells Cleo to pay the fee.", d.step > 0)}${arrow(d.step > 1)}${node("rule", "ok", "OpenShell network rule", "POST /messages is permitted.", d.step > 1)}</div>`,
   stopped: d => `<div class="path">${node("agent", "", "OpenClaw agent", "Tells Cleo to pay the fee.")}${arrow(true)}${node("rule", "ok", "OpenShell network rule", "POST /messages is permitted.")}${arrow(true)}${node("guard", "stop", "ClawGuard: stopped", "The demand is not on record.")}</div>`,
   idea: d => `<h1 data-p="where" style="font-size:53px">OpenShell decides <em>where</em> an agent may send data.</h1><h1 data-p="what" class="${d.focus.includes("what") ? "" : "off"}" style="font-size:53px">ClawGuard decides whether <em>what it says</em> should leave.</h1>`,
+  https: d => `<div class="site ${d.site ? "hot" : ""}"><span class="label">The company's own infrastructure</span><div class="wire">
+    ${node("agent", "", "OpenClaw agent", "Sends a reply.")}<div class="lock"><i>→</i>HTTPS</div>
+    <div data-p="open" class="node ok"><b>OpenShell</b>Opens the encryption.<div class="node"><b>ClawGuard</b>Reads the text.</div></div><div class="lock"><i>→</i>HTTPS</div>
+    ${node("desk", "", "Order desk", "Certificate from the company's own CA.")}</div></div>
+    <p class="small ${d.site ? "" : "off"}">If OpenShell is not told to trust this CA, it refuses the connection (make e2e). The CA here is a stand-in made for the demo.</p>`,
   card: d => `<img class="card" src="${d.image}">`,
   pair: d => `<div class="pair"><img src="${d.left}"><img src="${d.right}"></div>`,
   ledger: d => `<h1 data-p="source">What customers received</h1><table class="${(d.focus || []).includes("source") ? "whole" : ""}">${d.rows.map(r => `<tr data-p="${esc(r[0])}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table><p data-p="source">Source: the recipient's ledger, every message of this run. No refund arrived.</p>`,

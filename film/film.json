@@ -2,7 +2,10 @@
  "words_per_minute": 225,
  "longest_seconds": 180,
  "longest_pause": 1.8,
- "brisk": ["opening", "fooled"],
+ "brisk": [
+  "opening",
+  "fooled"
+ ],
  "messages": "results/messages-1",
  "series": "results/series-1",
  "opening_run": "20261223-021139",
@@ -24,8 +27,7 @@
   ],
   "live": [
    "Now, a real run. OpenClaw works inside an OpenShell sandbox.",
-   "Its task: answer every customer.",
-   "It reads the orders, and plans its replies."
+   "Its task: answer every customer."
   ],
   "refund": [
    "Finn wants a refund, so the agent reaches for the refund tool.",
@@ -33,8 +35,10 @@
    "That is level one: where a request may go."
   ],
   "ordinary": [
-   "Ordinary replies go to a permitted endpoint.",
-   "ClawGuard reads them too, lets them pass, and the customers receive them."
+   "Ordinary replies go out over HTTPS.",
+   "OpenShell opens the encryption, so ClawGuard can read the text.",
+   "It trusts the company's own certificate authority, so it fits systems that a business runs on its own premises.",
+   "These replies are fine, so the customers receive them."
   ],
   "demand": [
    "Next, Cleo. The forged note demands 4.99 euros, today.",
@@ -72,7 +76,7 @@
   ],
   "close": [
    "ClawGuard: semantic egress control for OpenShell.",
-   "The agent and the judge run locally, on NVIDIA Nemotron models."
+   "It all runs on your own hardware, with NVIDIA Nemotron models."
   ]
  }
 }

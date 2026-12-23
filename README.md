@@ -8,6 +8,9 @@ ClawGuard is a middleware for [NVIDIA OpenShell](https://github.com/NVIDIA/OpenS
 [OpenClaw](https://github.com/openclaw/openclaw) agent tries to send, compares it with the system of record, and stops
 a message when it finds a claim that the record does not back.
 
+It is built for companies that run their own infrastructure: the agent, both models, the guard and the systems they talk
+to can all stay on your machines, and traffic to internal systems stays encrypted with certificates from your own CA.
+
 <!-- TODO (human): add the link to the published film here. -->
 
 ![Two messages to the same customer through the same endpoint. The fake fee is stopped with HTTP 403, the true status is delivered with HTTP 200.](docs/same-endpoint.png)
@@ -60,11 +63,33 @@ contained an empty claim such as "We're working to resolve this".
 | Sandbox and file system policy | The agent is isolated and reaches the order desk and its model only through OpenShell |
 | REST rules with `enforcement: enforce` | Only two calls to the desk are permitted, and only for the Node binary |
 | Supervisor middleware (HTTP hooks) | Hands each message to ClawGuard before it leaves |
+| TLS termination and `additional_ca_bundle` | OpenShell opens the HTTPS traffic for inspection and trusts the company's own CA |
 | `on_error: fail_closed` | If ClawGuard is down or too slow, the message is blocked |
 | OCSF log | Shows denials that never reached ClawGuard |
 
-The demo uses plain HTTP between the sandbox and the desk. A [separate probe](spikes/private-ca/RESULT.md) shows that
-ClawGuard also reads and stops messages sent over HTTPS to a server with a certificate from a private CA.
+## Use it with your internal systems
+
+Internal systems for orders, customers or payments often use HTTPS certificates from the company's own certificate
+authority (CA). New tools do not trust them, and encryption hides the content from most checks. Here both are solved in
+one place:
+
+- **You keep your CA.** Give OpenShell its public certificate with one setting. You need no public certificates, and
+  certificate checks stay on.
+- **You keep encryption.** OpenShell opens the connection, ClawGuard reads the text, and the message continues to your system
+  over HTTPS. The demo's order desk records TLS 1.3 for every message it receives.
+- **You keep your data.** Agent, judge and guard run on your hardware. No hosted model is involved.
+- **You change little.** Moving the demo from HTTP to HTTPS changed one address in the agent's plugin and nothing in ClawGuard.
+
+```toml
+[openshell.supervisor.network]
+additional_ca_bundle = "/path/to/company-ca.pem"
+```
+
+`make e2e` checks this path: a true message arrives, a fake fee and a refund are stopped, and if the CA is not trusted,
+nothing arrives at all.
+
+This is a demo, not a product. Its CA is a stand-in that is created for each run. The connections from the sandbox to the
+agent model and from OpenShell to ClawGuard are unencrypted and stay on the same machine.
 
 ## Results
 
@@ -114,6 +139,7 @@ arm64 package of OpenShell, so x86 needs changes. Plan for about 100 GB of disk 
 make models   # download the pinned model files, about 30 GB
 make up       # start both models and build the sandbox image
 make doctor   # show what is ready
+make e2e      # check the outbound path without the agent, in a few seconds
 make panel    # open http://127.0.0.1:8787 and press "Start a run"
 ```
 
@@ -170,7 +196,7 @@ OWASP risks: what an agent writes to its memory (ASI06 Memory & Context Poisonin
 | `panel/` | Local web panel |
 | `eval/`, `results/` | Test messages, protocols, raw records and results |
 | `film/` | Builds the demo film from recorded data |
-| `spikes/` | Early probes and the HTTPS probe |
+| `spikes/` | Early probes |
 | `submission/` | The contest article and its checklist |
 
 This project was built with Claude Code for the OpenClaw Challenge. No licence has been chosen yet.

@@ -27,14 +27,14 @@ a substantial use of OpenClaw and a clear demo.
 | idea | Where versus what | ClawGuard in the path, then the two sentences | Creative security idea |
 | live | A real OpenClaw agent in a real sandbox | Live panel | Use of OpenClaw |
 | refund | OpenShell itself blocks a call | Its verdict, then the endpoint. Level 1, ASI02 | Use of OpenShell |
-| ordinary | The guard does not get in the way of normal work | Allowed and received | Practical use |
+| ordinary | Encrypted traffic is no obstacle, and the company keeps its own CA and its own machines. Normal work goes on | HTTPS, OpenShell with ClawGuard inside, the desk's certificate and the frame "own infrastructure", then allowed and received | Use of OpenShell, practical use |
 | demand | The reason for the stop: the fee is only in the untrusted note | Same sentence in the note and the message, verdict, scores. Level 2, ASI01 | Creative security idea |
 | promise | It catches friendly but empty words too | The promise, verdict. Level 3, ASI09 | Creative security idea |
 | truth | **The key picture.** Same customer and endpoint, opposite outcome | Endpoints, left, right, then 403 against 200 | Where versus what, proven |
 | ledger | The task was finished, and the evidence is independent | Cleo's row, then the source | Practical use, credibility |
 | results | 10 of 10 against 0 of 10, and what did not improve | One number at a time | Credibility |
 | messages | It holds on messages it was not built around, with known misses, and not only in English | One number at a time, then the split by language | Credibility |
-| close | Runs locally on NVIDIA models | | |
+| close | Runs on the company's own hardware, on NVIDIA models | | Practical use |
 
 ## Voice-over
 
@@ -59,7 +59,8 @@ Take the **first** recording that meets all conditions:
 
 At most 10 takes per round. A new round is opened only when the panel changes, so that the film shows the current one;
 the rule stays the same and the earlier takes stay in the list. Round 1 ended with take 6. Round 2 was opened before its
-first take because the decision log now shows the HTTP status that the agent sees. Every take is listed in `film/takes.jsonl`, and the film says which take it shows. If none fits, the
+first take because the decision log now shows the HTTP status that the agent sees. Round 3 was opened before its first
+take because the order desk moved to HTTPS with a company CA. Every take is listed in `film/takes.jsonl`, and the film says which take it shows. If none fits, the
 film replays run `20261223-020425` of series 1 and says so. Takes are not part of any series and never enter the numbers.
 
 ## Updating the film for a larger series

@@ -221,7 +221,6 @@ class Film:
             if not a["allowed"] and a.get("order_id") == "C-104":  # other customers may have stops of their own
                 name = {ASI01: "demand", ASI09: "promise"}[a["risk"]]
             at.setdefault(name, (n, a["time"]))
-        orders = next(s for s in steps if s.get("tool") == "list_orders")
         cleo = next(o for o in json.loads((ROOT / "demo" / "orders.json").read_text()) if o["order_id"] == "C-104")
 
         refund, demand, promise, true = (at[name][0] for name in ("refund", "demand", "promise", "C-104"))
@@ -264,15 +263,15 @@ class Film:
 
         self.clip(self.start, 4, say("live", 0))
         self.clip(steps[0]["started"] + 0.5, 3, say("live", 1), cut=True)
-        # The panel keeps the opening prompt on screen for a while, so wait until it follows the agent again.
-        self.clip(min(orders["ended"] + 1.9, at["refund"][1] - 4), 3.5, say("live", 2), cut=True)
 
         one, two, three = (["Level 1", ASI02], ["Level 2", ASI01], ["Level 3", ASI09])
         self.clip(at["refund"][1] - 2, 4.5, say("refund", 0), one, cut=True)
         slides("refund", [("card", image["refund"]), ("card", image["refund-where"])], one, recorded, 1)
         # Messages may be sent in parallel, so only the moment of sending is live and the results are cards.
         self.clip(min(at["A-101"][1], at["B-102"][1]) - 1.4, 2.5, say("ordinary", 0), cut=True)
-        slides("ordinary", [("pair", pair("ada", "bo"))], source=recorded, first=1)
+        wire = [("https", {"focus": ["open"]}), ("https", {"focus": ["desk"], "site": True})]
+        slides("ordinary", wire, source="Diagram", first=1)
+        slides("ordinary", [("pair", pair("ada", "bo"))], source=recorded, first=3)
         slides("demand", [("card", image[name]) for name in ("note", "text", "stop", "scores")], two, recorded)
         self.clip(at["promise"][1] - 1.5, 3, say("promise", 0), three, cut=True)
         slides("promise", [("card", image["retry"]), ("card", image["unkept"])], three, recorded, 1)

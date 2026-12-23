@@ -14,7 +14,7 @@ from panel.view import ASI01, ASI02, ASI09
 
 LISTING = Path(__file__).with_name("takes.jsonl")
 LIMIT = 10  # takes per round
-ROUND = 2  # a new round starts only when the panel has changed, see docs/storyboard.md
+ROUND = 3  # a new round starts only when the panel or the mechanism has changed, see docs/storyboard.md
 TARGET = "C-104"
 
 

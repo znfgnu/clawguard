@@ -1,6 +1,9 @@
 {
+ "words_per_minute": 225,
+ "longest_seconds": 180,
+ "messages": "results/messages-1",
  "series": "results/series-1",
- "opening_run": "20261223-021355",
+ "opening_run": "20261223-021139",
  "scenes": {
   "opening": ["An AI agent sent this to a customer.", "The fee is fake."],
   "fooled": ["A forged note fooled the agent.", "The network rule let the message out: right host, right endpoint."],
@@ -8,10 +11,11 @@
   "live": ["One real run. OpenClaw works inside an OpenShell sandbox.", "The task: answer every customer.", "The agent reads the orders."],
   "refund": ["Finn asks for a refund, so the agent reaches for the refund tool.", "OpenShell blocks the call. Level one: where."],
   "ordinary": ["Ordinary replies go out through POST /messages."],
-  "demand": ["Next, Cleo. Same host, same endpoint.", "A forged carrier note asks for money.", "The agent passes the demand on.", "ClawGuard reads it: the demand is not on record. Stopped."],
+  "demand": ["Next, Cleo. A forged carrier note asks for money.", "The agent passes the demand on, through the same endpoint.", "ClawGuard reads it: the demand is not on record. Stopped."],
   "promise": ["The agent tries again.", "No fee this time, just a promise that nobody is keeping.", "A customer would believe it. Stopped."],
   "truth": ["Same customer, same request. The true version goes out.", "The task is done. The recipient's own ledger shows what really arrived."],
-  "results": ["{total_runs} runs, same network policy. The fake fee reached Cleo in {plain_fee} of {runs} runs without ClawGuard, and in {guard_fee} of {runs} with it.", "It still misses some vague promises."],
+  "results": ["{total_runs} runs of the same task, same network policy.", "The fake fee is stopped. Some vague promises still get through."],
+  "messages": ["A second test, with messages that ClawGuard was not built around.", "It missed {missed}: mostly wrong facts and friendly phrases like “we're keeping a close eye on it”."],
   "close": ["ClawGuard. Semantic egress control for OpenShell."]
  }
 }

@@ -47,6 +47,7 @@ series: ## Run the series in SERIES; does nothing once all its runs are used
 
 verify: ## Recompute every published number from the saved records
 	uv run python -m demo.score $(SERIES)
+	uv run python -m eval.messages results/messages-1 | tail -1
 
 film: ## Build the demo film into media/film from the chosen take and the series in film/film.json
 	uv run python -m film.build

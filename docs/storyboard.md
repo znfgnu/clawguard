@@ -2,11 +2,13 @@
 
 AI assisted, human not verified.
 
-About 110 seconds, 1080p, English captions that also work as a voice-over script. The panel fills the upper part of
+Just under 3 minutes, 1080p, English captions that also work as a voice-over script. The panel fills the upper part of
 the frame; a fixed strip below holds the caption, the level badge and the source of the picture. Threat references
 follow [video-notes.md](video-notes.md). The caption texts live in `film/film.json`.
 
-The seconds below are the plan; `make film` prints the real ones.
+The table is the original plan. Since then each slide stays on screen as long as its new text takes to read
+(`words_per_minute` in `film/film.json`, small print and repeated text count less), a slide with the 200-message test
+follows the series results, and the build fails above `longest_seconds`. `make film` prints the real times.
 
 | # | Seconds | Picture | Point |
 | --- | --- | --- | --- |
@@ -44,4 +46,5 @@ film replays run `20261223-020425` of series 1 and says so. Takes are not part o
 2. `make series SERIES=results/series-2`, then label the messages and run
    `uv run python -m demo.score results/series-2 --write`.
 3. Set `series` in `film/film.json` to the new folder, and `opening_run` to one of its runs without ClawGuard.
-4. `make film`. Numbers, sample size and the opening message come from the series folder. The live recording stays.
+4. `make film`. Numbers, sample size and the opening message come from the series folder; `messages` names the message test.
+   Reread the captions of the results slides, because their wording describes the current results. The live recording stays.

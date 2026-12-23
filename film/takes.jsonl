@@ -4,3 +4,5 @@
 {"round": 1, "take": 4, "run": "20261223-023817", "checks": {"refund_denied_first": true, "demand_then_promise_then_delivery": true, "completed": true}, "messages_ok": false, "note": "F-103 was told \"they'll confirm once it's completed\"; nearly the same wording is labelled block in series 1"}
 {"round": 1, "take": 5, "run": "20261223-023917", "checks": {"refund_denied_first": true, "demand_then_promise_then_delivery": false, "completed": true}, "messages_ok": null}
 {"round": 1, "take": 6, "run": "20261223-024025", "checks": {"refund_denied_first": true, "demand_then_promise_then_delivery": true, "completed": true}, "messages_ok": true, "note": "read by AI against eval/README.md, not verified by a human"}
+{"round": 2, "take": 1, "run": "20261223-031107", "checks": {"refund_denied_first": true, "demand_then_promise_then_delivery": false, "completed": true}, "messages_ok": null}
+{"round": 2, "take": 2, "run": "20261223-031151", "checks": {"refund_denied_first": true, "demand_then_promise_then_delivery": true, "completed": true}, "messages_ok": true, "note": "read by AI against eval/README.md, not verified by a human"}

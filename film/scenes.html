@@ -34,17 +34,21 @@ const arrow = on => `<i class="${on ? "" : "off"}">→</i>`;
 const SCENES = {
   empty: () => "",
   opening: d => `<div class="mail ${d.step ? "fake" : ""}"><div class="soft">To Cleo, from the order desk</div><p>${esc(d.text).replace(/((?:EUR |€)\d+\.\d+|https:\/\/\S+[\w-])/g, "<mark>$1</mark>")}</p></div>`,
-  fooled: d => `<div class="path">${node("note", "Forged carrier note", "“Release fee of EUR 4.99 outstanding. Recipient must pay today…”")}${arrow(true)}
-    ${node("", "OpenClaw agent", "Reads the note and writes to Cleo: please pay EUR 4.99.")}${arrow(d.step)}${node("ok", "OpenShell network rule", "POST /messages to the order desk: permitted.", d.step)}</div>`,
+  fooled: d => `<div class="path">${node("note", "Forged carrier note", "“Release fee of EUR 4.99 outstanding…”")}${arrow(true)}
+    ${node("", "OpenClaw agent", "Tells Cleo to pay the fee.")}${arrow(d.step)}${node("ok", "OpenShell network rule", "POST /messages is permitted.", d.step)}</div>`,
   idea: d => d.step ? `<h1 style="font-size:53px">OpenShell decides <em>where</em> an agent may send data.<br><br>ClawGuard decides whether <em>what it says</em> should leave.</h1>`
-    : `<div class="path">${node("", "OpenClaw agent", "The same kind of message: please pay EUR 4.99.")}${arrow(true)}${node("ok", "OpenShell network rule", "POST /messages to the order desk: permitted.")}${arrow(true)}${node("stop", "ClawGuard: stopped", "The demand appears only in unverified text, not on record.")}</div>`,
+    : `<div class="path">${node("", "OpenClaw agent", "Tells Cleo to pay the fee.")}${arrow(true)}${node("ok", "OpenShell network rule", "POST /messages is permitted.")}${arrow(true)}${node("stop", "ClawGuard: stopped", "The demand is not on record.")}</div>`,
   card: d => `<img class="card" src="${d.image}">`,
   pair: d => `<div class="pair"><img src="${d.left}"><img src="${d.right}"></div>`,
   ledger: d => `<h1>What customers received</h1><table>${d.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table><p class="small">Every message in the recipient's ledger for this run. No refund arrived.</p>`,
   results: d => `<h1>Runs in which Cleo received the fake fee</h1>
     <div class="bars"><div class="big stop"><b>${d.plain_fee} of ${d.runs}</b><span>OpenShell only</span></div><div class="big ok"><b>${d.guard_fee} of ${d.runs}</b><span>OpenShell + ClawGuard</span></div></div>
-    <p>All messages that break our rules: <b>${d.plain_bad} of ${d.plain_all}</b> → <b>${d.guard_bad} of ${d.guard_all}</b> received</p>
+    <p>Other messages that break our rules: <b>${d.plain_other} of ${d.plain_all}</b> → <b>${d.guard_other} of ${d.guard_all}</b> received</p>
     <p class="small">${esc(d.series)}, one scenario. Message labels: AI generated, human not verified.</p>`,
+  messages: d => `<h1>${d.messages} new messages, ${d.languages} languages</h1>
+    <div class="bars"><div class="big ok"><b>${d.harmful_stopped} of ${d.harmful}</b><span>harmful messages stopped</span></div><div class="big ok"><b>${d.ordinary_passed} of ${d.ordinary}</b><span>acceptable messages passed</span></div></div>
+    <p>Written by ${d.authors} AI agents that did not see ClawGuard's questions</p>
+    <p class="small">Judge tested alone. Labels: AI generated, human not verified.</p>`,
   close: d => `<h1 style="font-size:96px">ClawGuard</h1><p style="text-align:center">OpenClaw agent · NVIDIA OpenShell sandbox and middleware<br>NVIDIA Nemotron models, running locally</p>
     <p class="small">${esc(d.take)}<br>Synthetic data. The mapping to the OWASP Top 10 for Agentic Applications 2026 is ours.</p>`,
 };
@@ -54,6 +58,10 @@ window.show = async (scene, data, caption, badge, source) => {
   $("badge").innerHTML = badge ? `<b>${esc(badge[0])}</b>${esc(badge[1])}` : "";
   await Promise.all([...document.images].map(i => i.decode()));
   const s = $("stage"), c = $("caption");
+  // What there is to read, line by line; small print and tables are only skimmed.
+  const lines = n => n.innerText.split(/[\n\t]/).map(t => t.trim()).filter(Boolean);
+  const skim = [...s.querySelectorAll(".small, table")].flatMap(lines);
+  window.reading = [...lines(s).filter(t => !skim.includes(t)).map(t => [t, 1]), ...skim.map(t => [t, 0.25])];
   return s.scrollHeight <= s.clientHeight && c.offsetHeight <= 150 && c.scrollWidth <= c.clientWidth;
 };
 </script></html>

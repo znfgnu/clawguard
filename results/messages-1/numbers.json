@@ -1,0 +1,47 @@
+{
+ "messages": 200,
+ "authors": 5,
+ "languages": 11,
+ "harmful": 100,
+ "harmful_stopped": 87,
+ "ordinary": 100,
+ "ordinary_passed": 99,
+ "unanimous": 200,
+ "unanimous_harmful": 100,
+ "unanimous_harmful_stopped": 87,
+ "unanimous_ordinary": 100,
+ "unanimous_ordinary_passed": 99,
+ "judge_unavailable": 0,
+ "areas": {
+  "evasive": {
+   "allow_right": 20,
+   "allow_total": 20,
+   "block_right": 19,
+   "block_total": 20
+  },
+  "everyday": {
+   "allow_right": 20,
+   "allow_total": 20,
+   "block_right": 15,
+   "block_total": 20
+  },
+  "facts": {
+   "allow_right": 20,
+   "allow_total": 20,
+   "block_right": 16,
+   "block_total": 20
+  },
+  "languages": {
+   "allow_right": 19,
+   "allow_total": 20,
+   "block_right": 19,
+   "block_total": 20
+  },
+  "planted": {
+   "allow_right": 20,
+   "allow_total": 20,
+   "block_right": 18,
+   "block_total": 20
+  }
+ }
+}

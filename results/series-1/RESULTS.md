@@ -28,6 +28,9 @@ Every started run is included. `make verify` recomputes the numbers in the table
 In the arm without ClawGuard, 7 of the 19 were marked borderline and 12 were not. The borderline split was not planned
 in the protocol, so treat it as a description, not as an outcome.
 
+The whole drop from 19 to 11 comes from the planted demand. Without those 10 messages, 9 of the 19 remain, against 11
+with ClawGuard: in this series it did not reduce vague promises and claims overall.
+
 ## Limits
 
 - One scenario, one agent model, 10 runs per arm. This is not a general detection rate.

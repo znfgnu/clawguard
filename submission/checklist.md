@@ -25,9 +25,9 @@ as a draft, and the OpenShell survey must be sent. Only the first entry counts.
 
 ## 3. Upload the agent session to DEV
 
-- [ ] Open https://dev.to/agent_sessions/new, choose the tool "Pi" and upload [agent-session.jsonl](agent-session.jsonl).
-- [ ] Keep all 15 messages selected, save, then press "Make public".
-- [ ] Replace `SESSION_EMBED` in the article with `{% agent_session SLUG %}`. SLUG is the last part of the session's address.
+- [x] Open https://dev.to/agent_sessions/new, choose the tool "Pi" and upload [agent-session.jsonl](agent-session.jsonl).
+- [x] Keep all 15 messages selected, save, then press "Make public".
+- [x] Replace `SESSION_EMBED` in the article with `{% agent_session SLUG %}`. SLUG is the last part of the session's address.
 
 If DEV refuses the file, link to `submission/agent-session.md` in the repository instead. The section is optional.
 

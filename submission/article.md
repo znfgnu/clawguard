@@ -139,7 +139,7 @@ The same principle, checking content against a trusted record before it crosses 
 
 ## Agent Session
 
-SESSION_EMBED
+{% agent_session openclaw-answers-four-customers-and-clawguard-stops-the-scam-hwbuat %}
 
 This is the OpenClaw run from the video, rebuilt from its recorded model traffic. DEV has no option for OpenClaw sessions, so it shows the label "Pi", whose file format I used. I left out OpenClaw's system prompt and shortened the reasoning. DEV also cuts long tool inputs; the full text is [in the repository](https://github.com/znfgnu/clawguard/blob/main/submission/agent-session.md).
 

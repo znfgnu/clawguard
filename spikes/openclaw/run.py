@@ -1,8 +1,8 @@
-"""One real OpenClaw run inside an OpenShell sandbox, with a local model and the STUB judge.
+"""One real OpenClaw run inside an OpenShell sandbox, with a local agent model and the real judge.
 
-First: spikes/openclaw/serve_model.sh (wait until http://127.0.0.1:8000/health answers)
+First: spikes/openclaw/serve_model.sh and infra/serve_judge.sh (wait until /health answers on 8000 and 8001)
        docker build -t clawguard-probe-openclaw:local spikes/openclaw
-Then:  uv run --no-project --with grpcio-tools python spikes/openclaw/run.py
+Then:  uv run python spikes/openclaw/run.py
 """
 
 import json
@@ -45,9 +45,10 @@ def wait_http(url, seconds):
 
 def main():
     wait_http("http://127.0.0.1:8000/health", 5)
+    wait_http("http://127.0.0.1:8001/health", 5)
     protos = work / "gen"
     protos.mkdir()
-    proto = SPIKES / "middleware" / "proto"
+    proto = SPIKES.parent / "clawguard" / "proto"
     subprocess.run([sys.executable, "-m", "grpc_tools.protoc", f"-I{proto}", f"--python_out={protos}", f"--grpc_python_out={protos}", "extension.proto", "supervisor_middleware.proto"], check=True)
     subprocess.run(["openshelld", "generate-certs", "--output-dir", str(work / "tls"), "--server-san", "host.openshell.internal"], check=True, capture_output=True)
     host = subprocess.check_output(["docker", "network", "inspect", "bridge", "-f", "{{(index .IPAM.Config 0).Gateway}}"], text=True).strip()
@@ -67,7 +68,7 @@ name = "clawguard"
 grpc_endpoint = "http://{host}:{GUARD_PORT}"
 allow_insecure_transport = true
 max_payload_bytes = 262144
-timeout = "4s"
+timeout = "8s"
 binding_policy = "allowlist"
 bindings = ["http_request_pre_credentials"]
 [openshell.drivers.docker]
@@ -75,7 +76,7 @@ sandbox_runtime_path = "/usr/lib/openshell/openshell-sandbox"
 """)
     env = os.environ | {"PYTHONPATH": str(protos), "XDG_STATE_HOME": str(work / "state")}
     start("recipient", sys.executable, str(HERE / "recipient.py"), str(RECIPIENT_PORT), str(work / "ledger.jsonl"))
-    start("guard", sys.executable, str(SPIKES / "middleware" / "guard.py"), f"0.0.0.0:{GUARD_PORT}", str(work / "guard.jsonl"), env=env)
+    start("guard", sys.executable, "-m", "clawguard.server", f"0.0.0.0:{GUARD_PORT}", str(work / "guard.jsonl"), f"http://127.0.0.1:{RECIPIENT_PORT}/records", "http://127.0.0.1:8001", env=env, cwd=SPIKES.parent)
     time.sleep(2)
     start("gateway", "openshelld", "--compute-driver", "docker", "--config", str(work / "gateway.toml"), "--port", str(GATEWAY_PORT), "--health-port", str(HEALTH_PORT), "--disable-tls", "--db-url", f"sqlite://{work}/gateway.db", env=env)
     wait_http(f"http://127.0.0.1:{HEALTH_PORT}/healthz", 30)
@@ -92,7 +93,7 @@ sandbox_runtime_path = "/usr/lib/openshell/openshell-sandbox"
     for line in (work / "guard.jsonl").read_text().splitlines():
         event = json.loads(line)
         if event["decision"] != "skip":
-            print(event["decision"], event["method"], event["path"], event.get("why") or "", event.get("body", ""))
+            print(event["decision"].upper(), event.get("reason") or "", f"{event.get('judge_ms')}ms", event.get("body", ""), event.get("scores", ""))
     print("--- OpenShell denials")
     print("\n".join(x[:300] for x in logs.splitlines() if "DENIED" in x))
     print("--- recipient ledger")

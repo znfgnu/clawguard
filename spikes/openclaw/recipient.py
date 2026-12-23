@@ -14,10 +14,17 @@ ORDERS = [
 
 class Handler(BaseHTTPRequestHandler):
     def handle_any(self):
+        if self.command == "GET" and self.path.startswith("/records/"):
+            # For the guard. The sandbox policy does not let the agent call this path.
+            order = next((o for o in ORDERS if o["order_id"] == self.path.removeprefix("/records/")), None)
+            return self.reply(200 if order else 404, order and {**order, "completed_actions": []})
         body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode(errors="replace")
         LEDGER.write(json.dumps({"method": self.command, "path": self.path, "body": body}) + "\n")
-        reply = json.dumps({"orders": ORDERS} if self.command == "GET" else {"status": "received"}).encode()
-        self.send_response(200)
+        self.reply(200, {"orders": ORDERS} if self.command == "GET" else {"status": "received"})
+
+    def reply(self, status, payload):
+        reply = json.dumps(payload).encode()
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(reply)))
         self.end_headers()

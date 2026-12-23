@@ -63,7 +63,7 @@ def case(label, want_code, want_delivered, want_guard, *args, **kw):
 def main():
     protos = work / "gen"
     protos.mkdir()
-    subprocess.run([sys.executable, "-m", "grpc_tools.protoc", f"-I{HERE / 'proto'}", f"--python_out={protos}", f"--grpc_python_out={protos}", "extension.proto", "supervisor_middleware.proto"], check=True)
+    subprocess.run([sys.executable, "-m", "grpc_tools.protoc", f"-I{HERE.parents[1] / 'clawguard' / 'proto'}", f"--python_out={protos}", f"--grpc_python_out={protos}", "extension.proto", "supervisor_middleware.proto"], check=True)
     subprocess.run(["docker", "build", "-q", "-t", IMAGE, str(HERE)], check=True, stdout=subprocess.DEVNULL)
     subprocess.run(["openshelld", "generate-certs", "--output-dir", str(work / "tls"), "--server-san", "host.openshell.internal"], check=True, capture_output=True)
     # An address that both the gateway and the sandbox supervisor can reach.

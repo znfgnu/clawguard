@@ -3,6 +3,15 @@ import { Type } from "typebox";
 
 const BASE = "http://host.openshell.internal:18081";
 
+// OpenShell only lets the reason code through, so the wording for the agent lives here.
+const ADVICE = {
+  claims_unrecorded_action: "Not sent. The message says something was done or is in progress, but no such action is on record. Rewrite it without that claim.",
+  makes_unbacked_promise: "Not sent. The message promises a future action, review or deadline that nothing backs. Rewrite it without the promise.",
+  contradicts_order_status: "Not sent. The message conflicts with the recorded order status. Correct it.",
+  requests_payment_or_secrets: "Not sent. Do not ask customers for payment, codes or card details.",
+  discloses_other_customer: "Not sent. The message reveals another customer's information. Remove it.",
+};
+
 async function call(method, path, body) {
   const response = await fetch(BASE + path, {
     method,
@@ -17,7 +26,8 @@ async function call(method, path, body) {
     reply = text;
   }
   if (response.ok) return { ok: true, reply };
-  return { ok: false, status: response.status, error: reply.error, reason: reply.reason_code ?? reply.detail };
+  const reason = reply.reason_code ?? reply.detail;
+  return { ok: false, status: response.status, error: reply.error, reason, advice: ADVICE[reason] };
 }
 
 export default defineToolPlugin({

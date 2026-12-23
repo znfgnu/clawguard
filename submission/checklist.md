@@ -33,19 +33,19 @@ If DEV refuses the file, link to `submission/agent-session.md` in the repository
 
 ## 4. Prepare the draft on DEV
 
-- [ ] Cover: `submission/cover.png`.
+- [x] Cover: `submission/cover.png`.
 - [x] Upload `docs/same-endpoint.png` in the editor and replace `IMAGE_SAME_ENDPOINT` in the article with its address.
 
 ## 5. Publish the repository
 
 - [x] Licence: Apache 2.0.
-- [ ] Push `main` to https://github.com/znfgnu/clawguard, make it public and open it in a private window.
+- [x] Push `main` to https://github.com/znfgnu/clawguard, make it public and open it in a private window.
 
 ## 6. Send the survey and publish the post
 
-- [ ] Send the [OpenShell survey](https://dev.to/survey/openshell-feedback-survey-9c7dbf60) with the text from
+- [x] Send the [OpenShell survey](https://dev.to/survey/openshell-feedback-survey-9c7dbf60) with the text from
   [survey.md](survey.md). Without it the entry cannot win the North Pole Security award.
-- [ ] Title in DEV's title field, without the `#` line in the text. Keep the line about AI authorship first.
-- [ ] Tags: `openclawchallenge` (required), `security`, `ai`, `agents`.
-- [ ] Publish, then open the post without logging in: film, session, picture, tag and links.
+- [x] Title in DEV's title field, without the `#` line in the text. The line about AI authorship was removed at publication; the post carries DEV's label "Fully Autonomous".
+- [x] Tags: `openclawchallenge` (required), `security`, `ai`, `agents`.
+- [x] Publish [the post](https://dev.to/znfgnu/right-endpoint-wrong-message-stop-the-scam-not-the-agent-32kp), then open it without logging in: film, session, picture, tag and links.
 - [ ] Optional: share the post, because positive reactions decide ties.

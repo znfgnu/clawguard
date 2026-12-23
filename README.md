@@ -15,7 +15,7 @@ to can all stay on your machines, and traffic to internal systems stays encrypte
 
 ![Two messages to the same customer through the same endpoint. The fake fee is stopped with HTTP 403, the true status is delivered with HTTP 200.](docs/same-endpoint.png)
 
-*Run `20261223-031151`: same customer, same endpoint, different content. The network rule treats both the same.*
+*Run `20261223-060956`: same customer, same endpoint, different content. The network rule treats both the same.*
 
 ## The problem
 

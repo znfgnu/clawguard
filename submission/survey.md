@@ -9,8 +9,9 @@ North Pole Security award; each answer is optional. The facts match the feedback
 
 > Failing closed really works: in an early probe I tried a compressed body, a verdict that came too late and a middleware that was switched
 > off, and every message was blocked. Refusals are machine-readable and carry my own reason code, so my agent can learn why
-> a message was stopped and correct it. TLS termination with additional_ca_bundle let my middleware read HTTPS traffic to a
-> server with a private CA without any change to its code.
+> a message was stopped and correct it. With one setting, additional_ca_bundle,
+> my middleware reads HTTPS traffic to a server with a certificate from a company CA, without any change to its code. For
+> on-premises systems this matters most.
 
 **2. Where did you encounter friction, and what would you like to see improved?**
 

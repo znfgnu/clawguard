@@ -9,7 +9,7 @@ Made by the project owner on 2026-12-23. The article is in `submission/article.m
 - **Track:** A Clawmas Miracle, plus the North Pole Security award. The task is too simple for Workshop Wonders, and we
   did not measure productivity.
 - **Voice:** first person, "I".
-- **Agent session:** the run from the film, `20261223-031151`, without OpenClaw's system prompt.
+- **Agent session:** the run from the film, `20261223-060956`, without OpenClaw's system prompt.
 - **HTTPS with a private CA:** first a separate probe, now part of the project. Series 2 and a new film replace the HTTP version;
   series 1 stays as history.
 - **Commercial value:** stress that ClawGuard fits systems that a business already runs: internal HTTPS services with

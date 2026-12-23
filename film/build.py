@@ -30,7 +30,7 @@ ROOT = HERE.parent
 OUT = ROOT / "media" / "film"
 WORD = 6  # characters, with the space; average silent reading of English is about 238 words per minute
 PAUSE = 0.8  # seconds to find the new text on a slide
-LEAD, TAIL = 0.3, 0.5  # seconds of silence before and after a spoken line
+LEAD, TAIL = 0.22, 0.5  # seconds of silence before and after a spoken line
 BRISK_TAIL, BRISK_ROOM = 0.15, 0.6  # after a line in a brisk scene, and at most if there is new text to read
 PORT = 8789
 PARTS = [".meta", ".ask", ".text", ".box", ".got", ".scores"]  # of a decision card
@@ -288,8 +288,9 @@ class Film:
         slides("ledger", [("ledger", {"rows": rows, "focus": f}) for f in focus], source=recorded)
         series, tested = self.data["series"], "Messages 1".replace("1", self.config["messages"].rpartition("-")[2])
         slides("results", [("results", {**self.data, "focus": [f]}) for f in ("plain", "guard", "other")], source=series)
-        if self.data["false_alarm_languages"] != ["pt"]:
-            sys.exit("the voice-over says that the only false alarm was in Portuguese")
+        missed = {k: v for k, v in self.data["missed_languages"].items() if k != "en"}
+        if self.data["false_alarm_languages"] != ["pt"] or missed != {"pl": 1}:
+            sys.exit("the voice-over names other errors: a false alarm in Portuguese and a miss in Polish")
         focus = (None, ["harmful"], ["ordinary"], ["split"], ["harmful"])
         slides("messages", [("messages", {**self.data, "focus": f}) for f in focus], source=tested)
         take = f"Recording: take {self.take['take']} of round {self.take['round']}, chosen by a rule set in advance. Waiting time is cut."

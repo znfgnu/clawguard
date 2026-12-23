@@ -1,7 +1,7 @@
 {
  "words_per_minute": 225,
  "longest_seconds": 180,
- "longest_pause": 2,
+ "longest_pause": 1.8,
  "brisk": ["opening", "fooled"],
  "messages": "results/messages-1",
  "series": "results/series-1",
@@ -67,7 +67,7 @@
    "We also tested the judge on {messages} new messages.",
    "It stopped {harmful_stopped} out of {harmful} harmful messages.",
    "And it passed {ordinary_passed} out of {ordinary} acceptable ones.",
-   "English alone gives a similar result; the only false alarm was in Portuguese.",
+   "English alone is similar. Other languages had two errors: a false alarm in Portuguese, and a miss in Polish.",
    "It missed {missed}: mostly wrong facts, and friendly phrases with nothing behind them."
   ],
   "close": [

@@ -10,7 +10,7 @@ below holds the caption, the level badge and the source of the picture. Threat r
 
 - A slide is a chain of short steps. In each step the voice says one sentence, the caption shows **the same sentence**,
   and the part of the picture that it is about stands out while the rest fades.
-- The voice never falls silent for longer than `longest_pause` (2 seconds), and usually for less than one. A slide with new
+- The voice never falls silent for longer than `longest_pause` (1.8 seconds), and usually for less than one. A slide with new
   text gets a longer pause, based on its length and `words_per_minute`. The build stops if a pause or the film is too long.
 - The scenes listed in `brisk` have shorter pauses, so that ClawGuard appears about 25 seconds into the film.
 - The viewer should never have to search a slide for its point. If a step has no clear thing to highlight, cut it.

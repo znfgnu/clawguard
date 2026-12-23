@@ -10,7 +10,7 @@ ClawGuard adds semantic egress control to NVIDIA OpenShell. An OpenClaw agent wo
 
 ## Current state
 
-The core works end to end: agent, OpenShell policy, semantic judge, recipient ledger and a local panel. Still missing: `make e2e`, `make verify`, a frozen measurement series, README, film and article.
+The core works end to end: agent, OpenShell policy, semantic judge, recipient ledger and a local panel. Series 1 (10 runs with ClawGuard, 10 without) is done: see `results/series-1/`. Still missing: `make e2e`, README, film and article. Notes for the film are in `docs/video-notes.md`.
 
 - This is a from-scratch build. Use only this directory as a source; do not look into other projects on the machine. Ask the user when something is missing.
 - `PROMPT.md` (local, excluded from Git) holds the goal, requirements, deadlines and the list of steps reserved for a human. Read it before starting work.
@@ -61,6 +61,7 @@ Changing a judge question or the threshold invalidates the held-out results: fol
 - `make panel` serves http://127.0.0.1:8787, which can start runs. `make run` does one run in the terminal. Only one run at a time.
 - `make test` runs Ruff and pytest; one test: `uv run pytest tests/test_judge.py::test_low_scores_allow`.
 - `make eval` scores the judge on all case files.
+- `make verify` recomputes the published numbers from `results/series-1/`. It fails if a frozen file (listed in `demo/series.py`) changes, so changing the mechanism means a new series.
 - `make image` is needed after changing anything in `demo/sandbox/`.
 - `spikes/` holds early probes with a stub judge; it is not part of the product.
 

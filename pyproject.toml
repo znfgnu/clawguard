@@ -6,7 +6,12 @@ requires-python = ">=3.12"
 dependencies = ["grpcio>=1.76", "protobuf>=6"]
 
 [dependency-groups]
-dev = ["grpcio-tools>=1.76", "pytest>=8", "ruff>=0.14"]
+dev = [
+    "grpcio-tools>=1.76",
+    "playwright>=1.66.1",
+    "pytest>=8",
+    "ruff>=0.14",
+]
 
 [tool.uv]
 package = false

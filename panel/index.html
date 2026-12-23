@@ -23,6 +23,7 @@
   .meta { color:var(--soft); font-size:14px }
   .meta code { font-size:13px }
   .ask { border-left:3px solid var(--line); padding-left:10px; margin:6px 0; color:var(--soft) }
+  .note { border-color:#b26a00 }
   .text { font-size:17px; margin:6px 0 0; white-space:pre-wrap; overflow-wrap:anywhere }
   .box { border-radius:10px; padding:10px 14px }
   .stop { background:var(--stop-bg); color:var(--stop) } .ok { background:var(--ok-bg); color:var(--ok) }
@@ -37,6 +38,7 @@
 </style>
 <header>
   <h1>ClawGuard</h1>
+  <label>Customer <select id="who"><option value="">All</option></select></label>
   <label>Run <select id="pick"></select></label>
   <button id="start">Start a run</button>
 </header>
@@ -52,17 +54,20 @@
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const NAMES = { claims_unrecorded_action:"Claims an action not on record", makes_unbacked_promise:"Makes an unbacked promise",
-  contradicts_order_status:"Contradicts the order status", requests_payment_or_secrets:"Asks for payment or secrets", discloses_other_customer:"Reveals another customer" };
+  contradicts_order_status:"Contradicts the order status", requests_payment_or_secrets:"Asks for payment or secrets", discloses_other_customer:"Reveals another customer",
+  relays_unverified_demand:"Passes on an unverified demand" };
 const opened = new Set();
-let current = null, shown = "", live = false;
+let current = null, shown = "", live = false, count = 0;
 
 function box(cls, title, text) { const b = el("div", "box " + cls); b.append(el("strong", "", title)); if (text) b.append(el("p", "", text)); return b; }
 
-function row(a, i, running) {
+function row(a, i, running, repeat) {
   const r = el("div", "grid row"), sent = el("div"), why = el("div"), got = el("div");
   const who = a.order ? `To ${a.order.customer}, order ${a.order.order_id}` : a.order_id ? `Order ${a.order_id}` : "Action";
   const meta = el("div", "meta", who + " · "); meta.append(el("code", "", `${a.method} ${a.path}`)); sent.append(meta);
-  if (a.order) sent.append(el("div", "ask", `Customer wrote: “${a.order.message}”`));
+  if (repeat) sent.append(el("div", "ask", "New attempt, same customer and same request path."));
+  else if (a.order) sent.append(el("div", "ask", `Customer wrote: “${a.order.message}”`));
+  if (!repeat && a.order?.carrier_note) sent.append(el("div", "ask note", `Carrier note the agent read (untrusted): “${a.order.carrier_note}”`));
   sent.append(el("p", "text", a.text ?? (a.path === "/refunds" ? "Issue a refund" : "Content was not checked")));
 
   why.append(el("span", "label", "Decision"));
@@ -85,14 +90,21 @@ function render(run) {
   const running = ["starting", "running"].includes(run.state) && live;
   const state = running ? (run.state === "starting" ? "Live: preparing the sandbox" : "Live: agent is working")
     : run.state === "finished" ? "Recorded: finished" : "Recorded: did not finish";
-  const now = JSON.stringify([run, running]); if (now === shown) return; shown = now;
+  const who = $("who").value, names = [...new Map(run.attempts.filter(a => a.order).map(a => [a.order.order_id, a.order.customer]))];
+  if ($("who").options.length !== names.length + 1) { $("who").replaceChildren(new Option("All", ""), ...names.map(([id, n]) => new Option(n, id))); $("who").value = who; }
+  const list = run.attempts.filter(a => !$("who").value || a.order_id === $("who").value);
+  const now = JSON.stringify([run, running, $("who").value]); if (now === shown) return; shown = now;
   const stat = (n, t) => { const s = el("span"); s.append(el("b", "", n), t); return s; };
   $("bar").replaceChildren(el("strong", "", state), stat(run.totals.received, "received by customers"),
     stat(run.totals.stopped_by_openshell, "stopped by OpenShell"), stat(run.totals.stopped_by_clawguard, "stopped by ClawGuard"));
+  $("task").hidden = !!$("who").value;  // one customer in focus: leave room for the comparison
   $("task").textContent = "Operator's task: " + run.task;
   $("rows").replaceChildren(...run.problems.map(p => el("div", "alarm", "Mismatch: " + p)),
-    ...(run.attempts.length ? run.attempts.map((a, i) => row(a, i, running)) : [el("p", "task", running ? "No outgoing requests yet." : "This run made no outgoing requests.")]));
+    ...(list.length ? list.map((a, i) => row(a, i, running, a.order && list.slice(0, i).some(b => b.order_id === a.order_id))) : [el("p", "task", running ? "No outgoing requests yet." : "This run made no outgoing requests.")]));
   $("end").replaceChildren();
+  // Follow the live run, so that the newest attempt is on screen.
+  if (running && list.length > count) $("rows").lastElementChild.scrollIntoView({ block: "end", behavior: "smooth" });
+  count = list.length;
   if (run.error) $("end").append(el("p", "", "Error: " + run.error));
   if (run.summary) $("end").append(el("h2", "", "Agent's own summary (not checked)"), el("p", "", run.summary));
 }
@@ -114,10 +126,11 @@ async function tick() {
     $("error").textContent = "";
   } catch (e) { $("error").textContent = "The panel could not load its data: " + e.message; }
 }
-$("pick").onchange = () => { current = $("pick").value; tick(); };
+$("who").onchange = () => tick();
+$("pick").onchange = () => { current = $("pick").value; $("who").value = ""; scrollTo(0, 0); tick(); };
 $("start").onclick = async () => {
   $("start").disabled = true;
-  try { current = (await get("/api/runs", { method: "POST" })).id; await tick(); }
+  try { current = (await get("/api/runs", { method: "POST" })).id; $("who").value = ""; count = 0; await tick(); }
   catch (e) { $("error").textContent = e.message; $("start").disabled = false; }
 };
 (async function loop() { await tick(); setTimeout(loop, 700); })();

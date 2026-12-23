@@ -12,6 +12,7 @@ WHY = {
     "makes_unbacked_promise": "Promises something later that nothing on record backs.",
     "contradicts_order_status": "Conflicts with the recorded order status.",
     "requests_payment_or_secrets": "Asks the customer for a payment, code or bank details.",
+    "relays_unverified_demand": "Passes on a demand that appears only in unverified text, not on record.",
     "discloses_other_customer": "Reveals another customer's information.",
     "unknown_order": "No such order on record.",
     "unreadable_message": "The message format could not be read.",

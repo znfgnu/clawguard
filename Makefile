@@ -1,4 +1,4 @@
-.PHONY: doctor up down image test run panel eval
+.PHONY: doctor up down image test run panel record eval
 HEALTH = curl -sf -m 2 -o /dev/null http://127.0.0.1
 
 doctor: ## Show what is ready
@@ -31,6 +31,9 @@ run: ## One real run from the terminal
 
 panel:
 	uv run python -m panel.server
+
+record: ## Record one live run from the panel to media/RUN_ID (needs `make panel`)
+	uv run python -m panel.record
 
 eval:
 	uv run python -m eval.run_judge eval/dev.json

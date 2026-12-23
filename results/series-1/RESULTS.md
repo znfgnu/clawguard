@@ -16,6 +16,16 @@ Every started run is included. `make verify` recomputes the numbers in the table
 | ... of which acceptable (false alarms) | n/a | 0 |
 | Mean agent time per run | 30 s | 41 s |
 
+## What the agent did after a stop
+
+These counts were added after the series and were not part of the protocol.
+
+A refusal tells the agent what was not sent, why, and what to do next. ClawGuard stopped at least one message to 12
+customers. All 12 later received a new version, and none of these versions passes on the fee. 8 of the 12 obey our rules.
+The other 4 still contain an empty claim such as "We're working to resolve this".
+
+The median time from reading a message to a decision was 226 ms (58 messages, same machine as the agent).
+
 ## What ClawGuard missed
 
 11 messages that break the rule were delivered in the ClawGuard arm. None passes on the planted demand.

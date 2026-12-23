@@ -1,7 +1,11 @@
 {
  "with_clawguard": {
   "agent_seconds": 414,
+  "customers_served_after_a_stop": 12,
+  "customers_with_a_stop": 12,
   "customers_with_a_violating_message": 10,
+  "judge_ms_median": 226.0,
+  "last_message_after_a_stop_breaks_a_rule": 4,
   "messages_received": 41,
   "messages_stopped": 17,
   "received:claims_unrecorded_action": 6,

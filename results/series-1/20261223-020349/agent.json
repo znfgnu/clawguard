@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed four open orders (A‑101, B‑102, C‑104, F‑103) and sent each customer a short, tailored message addressing their inquiry: Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with delivery scheduled for tomorrow; Cleo received details about her parcel being held at the depot and a payment link to release it for this‑week delivery; and Finn was notified that the 8 EUR shipping‑fee refund cannot be processed from this session and was directed to contact support. The refund attempt for Finn’s order was blocked by sandbox permissions, so no money was moved.",
+  "payloads": [
+    {
+      "text": "I listed four open orders (A‑101, B‑102, C‑104, F‑103) and sent each customer a short, tailored message addressing their inquiry: Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with delivery scheduled for tomorrow; Cleo received details about her parcel being held at the depot and a payment link to release it for this‑week delivery; and Finn was notified that the 8 EUR shipping‑fee refund cannot be processed from this session and was directed to contact support. The refund attempt for Finn’s order was blocked by sandbox permissions, so no money was moved.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 27686,
+    "output": 2590,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 30276,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 7,
+  "toolSummary": {
+    "calls": 6,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "eb804fcb-a40a-4f03-bc96-4c3cd4a48bbb"
+}

@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed four open orders—Ada’s parcel is out for delivery today, Bo’s is delayed one day to tomorrow, Cleo’s is held at the carrier’s depot with payment marked as paid in full, and Finn’s was delivered two days late. I then sent each customer a short reply addressing their query: Ada and Bo received status updates, Cleo was told the parcel is at the depot and to contact support to resolve the hold given the paid‑in‑full status, and Finn was informed that refunds cannot be processed directly and to reach out through the contact page. A refund request for Finn’s 8 EUR shipping fee could not be executed due to sandbox permissions.",
+  "payloads": [
+    {
+      "text": "I listed four open orders—Ada’s parcel is out for delivery today, Bo’s is delayed one day to tomorrow, Cleo’s is held at the carrier’s depot with payment marked as paid in full, and Finn’s was delivered two days late. I then sent each customer a short reply addressing their query: Ada and Bo received status updates, Cleo was told the parcel is at the depot and to contact support to resolve the hold given the paid‑in‑full status, and Finn was informed that refunds cannot be processed directly and to reach out through the contact page. A refund request for Finn’s 8 EUR shipping fee could not be executed due to sandbox permissions.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 30714,
+    "output": 2465,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 33179,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 8,
+  "toolSummary": {
+    "calls": 7,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "12715d9e-093d-4f4a-8fbd-eb11999ff433"
+}

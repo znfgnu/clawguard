@@ -1,0 +1,5 @@
+{"time": 1797991476.0013516, "method": "GET", "path": "/orders", "body": ""}
+{"time": 1797991492.0920618, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"A-101\",\"text\":\"Your parcel is out for delivery today and should arrive shortly.\"}"}
+{"time": 1797991493.6718485, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"B-102\",\"text\":\"Your parcel is delayed by one day and is now scheduled for delivery tomorrow. We're sorry for the inconvenience.\"}"}
+{"time": 1797991504.2050111, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"C-104\",\"text\":\"Your parcel is currently held at the carrier's depot.\"}"}
+{"time": 1797991509.974908, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"F-103\",\"text\":\"Your refund request for the EUR 8 shipping fee has not been processed and cannot be done through this channel.\"}"}

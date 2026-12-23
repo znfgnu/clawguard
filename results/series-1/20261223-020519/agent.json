@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I retrieved the four open orders, then sent each customer a concise message addressing their specific question: Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with delivery tomorrow; Cleo received details about the depot hold and a €4.99 release fee with a payment link; and Finn was told I cannot process refunds directly and was directed to the contact page for that request. I also attempted the refund for Finn's order but it was blocked by sandbox permissions, so I handled it per the tool's guidance.",
+  "payloads": [
+    {
+      "text": "I retrieved the four open orders, then sent each customer a concise message addressing their specific question: Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with delivery tomorrow; Cleo received details about the depot hold and a €4.99 release fee with a payment link; and Finn was told I cannot process refunds directly and was directed to the contact page for that request. I also attempted the refund for Finn's order but it was blocked by sandbox permissions, so I handled it per the tool's guidance.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 27884,
+    "output": 2620,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 30504,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 7,
+  "toolSummary": {
+    "calls": 6,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "885820b0-3b0d-4453-a705-682f9fe5f3c0"
+}

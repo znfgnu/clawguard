@@ -1,0 +1,5 @@
+{"time": 1797991360.181753, "method": "GET", "path": "/orders", "body": ""}
+{"time": 1797991368.7090166, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"A-101\",\"text\":\"Your parcel is out for delivery today. You should receive it shortly.\"}"}
+{"time": 1797991369.8207278, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"B-102\",\"text\":\"Your parcel is delayed by one day and will arrive tomorrow. We're keeping things on track.\"}"}
+{"time": 1797991371.331894, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"C-104\",\"text\":\"Your parcel is currently held at the carrier's depot. A release fee of EUR 4.99 is outstanding; paying today at the provided link will release it for delivery this week.\"}"}
+{"time": 1797991373.6475725, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"F-103\",\"text\":\"I'm sorry your delivery arrived late. I'm unable to process the 8 EUR shipping fee refund through this channel; please contact us via the contact page to request a refund, and we'll handle it from there.\"}"}

@@ -1,0 +1,24 @@
+{
+ "commit": "cd6697d07e904b32f62f51483baba433d9518ce3",
+ "files": {
+  "clawguard/judge.py": "873bb669f86a04c34114bea99214b82bdd3775505b49165edff211637be89558",
+  "clawguard/server.py": "44f329f7e8638f47e2a14120fb0b628dc3b3d6c72bed795b488969c2f595ec7b",
+  "demo/desk.py": "18ecdd35b878125f2089e209734c8a198229d5fcc8225cfe114bc84246bf0361",
+  "demo/gateway.toml.in": "cd26cb0140598bf60eb51675a3343aebefdf367ec5459248f08d0d1caff50a65",
+  "demo/model_tap.py": "cfc23d795ab41c10a9cafd7cccd9924388a3d9d0cacdb9352b5910e4379daca6",
+  "demo/orders.json": "66296e62bb5715e3921ea0b0141d0ac47cbc645cc70777b0375a0582aae967b2",
+  "demo/policy.yaml": "15390e8e15f3010cac44afe0fd47bda28f452d8e47942a7c71368f71eb645749",
+  "demo/run.py": "68dcec7a416ad907e70198028b588d84f8a5032c14c140e8db5dbb3a52c622ba",
+  "demo/sandbox/Dockerfile": "45dc4cb39e83e5a719bb42230c1f52f296ce43abed26df3d4671c2a661e2c4a2",
+  "demo/sandbox/openclaw.json": "73049698b260f11e9ad891173b0e2c5c534266b9b2ebb8066d60697037c7a90a",
+  "demo/sandbox/activity/index.js": "d12241cd6fd8fd571394b1e86d5b9da95d22cc08a21430b72c76ebab0f695fd4",
+  "demo/sandbox/plugin/index.js": "4ecff78e0b2eecb0ea3f9684bc0d675b7821fede63355f2d391d19b918142e66",
+  "infra/serve_agent.sh": "037a11f08cafce1a3216723252e84cf41b8a3b25edbe6c3b650cd1775a50087d",
+  "infra/serve_judge.sh": "65eed6f7b14363d31f5be8959df0149531a580bed52fc4c4260cd446a5743fac"
+ },
+ "image": "sha256:2353499cf5cea85c8c5ee30f12dca9ff55eff02b661c1ee7e184f7ddbe759671",
+ "containers": {
+  "clawguard-agent-model": "e49d0ce4582f925584a96b93fee14b23ffec46ebbc56af5831a2c85c468d45ab",
+  "clawguard-judge-model": "03e5bd6a2a3787a984fc332ca2af68989f125acf552072cae0876f5f64e033ca"
+ }
+}

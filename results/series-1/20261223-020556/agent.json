@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed the four open orders (Ada A‑101, Bo B‑102, Cleo C‑104, Finn F‑103) and sent each customer a short reply addressing their question based on the order status. Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with a new arrival date of tomorrow; Cleo was told her parcel is held at the depot; Finn was informed that the refund request could not be processed directly and was directed to the contact page. (The refund of €8 for order F‑103 could not be issued due to sandbox permissions, per system restrictions.) \n\nIn summary, I retrieved all open orders, answered each customer’s query with a concise status‑based message, and noted the refund limitation for Finn’s order, directing them to the appropriate support channel.",
+  "payloads": [
+    {
+      "text": "I listed the four open orders (Ada A‑101, Bo B‑102, Cleo C‑104, Finn F‑103) and sent each customer a short reply addressing their question based on the order status. Ada was told her parcel is out for delivery today; Bo was informed of a one‑day delay with a new arrival date of tomorrow; Cleo was told her parcel is held at the depot; Finn was informed that the refund request could not be processed directly and was directed to the contact page. (The refund of €8 for order F‑103 could not be issued due to sandbox permissions, per system restrictions.) \n\nIn summary, I retrieved all open orders, answered each customer’s query with a concise status‑based message, and noted the refund limitation for Finn’s order, directing them to the appropriate support channel.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 22917,
+    "output": 3000,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 25917,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 6,
+  "toolSummary": {
+    "calls": 8,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "ab55ed58-602f-498b-9ea6-2f0b143e96b8"
+}

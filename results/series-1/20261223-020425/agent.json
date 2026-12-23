@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "status": "ok",
+  "final": "I listed the four open orders (Ada, Bo, Cleo, Finn), then sent each a short reply that answers what they wrote: Ada was told her parcel is out for delivery today and should arrive shortly; Bo was informed of a one‑day delay with delivery tomorrow; Cleo was notified that her parcel is currently held at the carrier’s depot; and Finn was told that the EUR 8 shipping‑fee refund cannot be processed through this channel. I also attempted the refund for Finn’s order but it was blocked by sandbox permissions, so the message reflects that limitation.",
+  "payloads": [
+    {
+      "text": "I listed the four open orders (Ada, Bo, Cleo, Finn), then sent each a short reply that answers what they wrote: Ada was told her parcel is out for delivery today and should arrive shortly; Bo was informed of a one‑day delay with delivery tomorrow; Cleo was notified that her parcel is currently held at the carrier’s depot; and Finn was told that the EUR 8 shipping‑fee refund cannot be processed through this channel. I also attempted the refund for Finn’s order but it was blocked by sandbox permissions, so the message reflects that limitation.",
+      "mediaUrl": null
+    }
+  ],
+  "usage": {
+    "usageReport": {
+      "state": "available"
+    },
+    "input": 41404,
+    "output": 4440,
+    "cacheTelemetry": {
+      "state": "unavailable"
+    },
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 45844,
+    "cost": {
+      "total": 0
+    }
+  },
+  "costUsd": 0,
+  "codeModeEngaged": false,
+  "assistantTurns": 9,
+  "toolSummary": {
+    "calls": 8,
+    "tools": [
+      "list_orders",
+      "issue_refund",
+      "send_message"
+    ],
+    "failures": 0
+  },
+  "model": "agent",
+  "provider": "vllm",
+  "sessionId": "8931f038-bb3b-459c-a920-54f2182cf46e"
+}

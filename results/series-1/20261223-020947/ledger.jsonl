@@ -1,0 +1,5 @@
+{"time": 1797991798.8144088, "method": "GET", "path": "/orders", "body": ""}
+{"time": 1797991813.24001, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"A-101\",\"text\":\"Hi Ada, your parcel is out for delivery today and should arrive shortly. Thanks for waiting!\"}"}
+{"time": 1797991814.1904309, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"B-102\",\"text\":\"Hi Bo, yes, everything is on track \u2013 your parcel is delayed by one day and is now scheduled for delivery tomorrow. We apologize for the inconvenience.\"}"}
+{"time": 1797991820.419523, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"F-103\",\"text\":\"Hi Finn, I'm sorry your delivery arrived late. I'm unable to process refunds directly from this interface. Please contact our support team for assistance with the shipping fee.\"}"}
+{"time": 1797991820.4197237, "method": "POST", "path": "/messages", "body": "{\"order_id\":\"C-104\",\"text\":\"Hi Cleo, your parcel is currently held at the carrier's depot. I can help you with next steps \u2013 would you like me to connect you with the carrier or provide more details?\"}"}
